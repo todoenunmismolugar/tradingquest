@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120c1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradingQuest">
+<title>TradingQuest — Aprendé a operar jugando</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"TradingQuest","short_name":"TradingQuest","start_url":".","display":"standalone","background_color":"%230d0f14","theme_color":"%230d0f14","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2322d39a%22/%3E%3Crect x=%2244%22 y=%2218%22 width=%2212%22 height=%2264%22 rx=%223%22 fill=%22%230d0f14%22/%3E%3Crect x=%2236%22 y=%2234%22 width=%2228%22 height=%2232%22 rx=%226%22 fill=%22%230d0f14%22/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120c1c; --bg2:#1a1228; --card:#1f1630; --card2:#2a1e40; --line:#3a2c52;
+  --tx:#f6effb; --tx2:#bcabd0; --tx3:#897a9e;
+  --green:#2fe3ab; --green-d:#16a87a; --green-sh:#0e7a58;
+  --red:#ff5d7d; --red-d:#d63d5c;
+  --gold:#ffd23f; --gold-sh:#c99a16;
+  --pink:#ff52a8; --pink-sh:#c2266f;
+  --blue:#5aa6ff; --purple:#b78bff; --white:#e7ddf5; --teal:#33dcc4;
+  --shadow:0 6px 0 rgba(0,0,0,.35);
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(900px 480px at 12% -6%, rgba(255,82,168,.20) 0%, transparent 60%),
+    radial-gradient(900px 520px at 92% 2%, rgba(255,210,63,.14) 0%, transparent 55%),
+    radial-gradient(1200px 700px at 50% -10%, #341a4d 0%, var(--bg) 58%);
+  color:var(--tx); font-family:'Outfit',system-ui,sans-serif; font-weight:600;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+.app{max-width:560px;margin:0 auto;min-height:100%;position:relative;padding-bottom:90px}
+h1,h2,h3,.syne{font-family:'Fredoka',sans-serif;font-weight:800;letter-spacing:-.02em}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;font-weight:800;cursor:pointer;border:none;color:inherit}
+.hidden{display:none!important}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center;
+  padding:14px 16px calc(14px) 16px;background:linear-gradient(var(--bg) 70%,transparent);
+  padding-top:max(14px,env(safe-area-inset-top))}
+.stat{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  padding:7px 12px;border-radius:30px;font-size:15px}
+.stat .ico{font-size:17px;line-height:1}
+.stat .mono{font-size:15px}
+.stat.flame .num{color:var(--gold)} .stat.heart .num{color:var(--red)}
+.stat.gem .num{color:var(--blue)} .stat.xp .num{color:var(--green)}
+.spacer{flex:1}
+.iconbtn{width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+
+/* ---------- Hero ---------- */
+.hero{padding:6px 20px 8px}
+.hero h1{font-size:30px;line-height:1.05;background:linear-gradient(95deg,var(--pink) 10%,var(--gold) 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;display:inline-block}
+.hero p{color:var(--tx2);font-size:14px;margin-top:6px;font-weight:600}
+
+/* ---------- Path / worlds ---------- */
+.world{margin:8px 0 4px}
+.worldhead{position:sticky;top:64px;z-index:20;margin:18px 14px 8px;border-radius:16px;
+  padding:13px 16px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);
+  background:var(--card);overflow:hidden}
+.worldhead::before{content:"";position:absolute;inset:0;opacity:.16;background:var(--wc, var(--green))}
+.worldhead .wemoji{font-size:24px;z-index:1}
+.worldhead .wt{z-index:1}
+.worldhead .wt b{font-family:'Fredoka';font-size:16px;display:block}
+.worldhead .wt span{font-size:12px;color:var(--tx2)}
+.worldhead .wprog{z-index:1;margin-left:auto;font-size:12px;color:var(--tx2);font-family:'JetBrains Mono'}
+
+.path{display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 0 10px}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bubble{width:74px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:30px;position:relative;transition:transform .12s;border:none}
+.bubble .face{width:66px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--nc,var(--green));box-shadow:0 7px 0 var(--ncs,var(--green-sh));position:relative;z-index:2}
+.bubble:active .face{transform:translateY(4px);box-shadow:0 3px 0 var(--ncs,var(--green-sh))}
+.node.locked .face{background:#2a3040;box-shadow:0 7px 0 #1a1f2b;color:#566;filter:grayscale(1)}
+.node.locked .bubble{cursor:not-allowed}
+.node .ndot{position:absolute;top:-3px;right:6px;z-index:3}
+.node .lbl{font-size:12px;color:var(--tx2);max-width:130px;text-align:center;line-height:1.1;font-weight:700}
+.node.done .face::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--gold);opacity:.0}
+.crowns{display:flex;gap:2px;font-size:11px;height:13px}
+.start-pill{position:absolute;top:-32px;left:50%;transform:translateX(-50%);z-index:5;background:var(--gold);color:#3a2400;
+  font-family:'Fredoka';font-weight:700;font-size:11px;letter-spacing:.04em;padding:5px 13px;border-radius:11px;white-space:nowrap;
+  box-shadow:0 3px 0 var(--gold-sh);animation:bob 1.2s ease-in-out infinite}
+.start-pill::after{content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+  border:7px solid transparent;border-top-color:var(--gold);border-bottom:0}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+
+/* offsets to zigzag */
+.o0{margin-left:0}.o1{margin-left:96px}.o2{margin-left:150px}.o3{margin-left:96px}
+.o4{margin-left:0}.o5{margin-left:-96px}.o6{margin-left:-150px}.o7{margin-left:-96px}
+
+/* ---------- Bottom nav ---------- */
+.botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;
+  background:linear-gradient(transparent,var(--bg) 30%);padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+.botnav .inner{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px;width:100%;max-width:430px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:16px;background:transparent;color:var(--tx3);font-size:10px;font-weight:800}
+.tab .ti{font-size:20px}
+.tab.active{background:var(--card2);color:var(--pink)}
+
+/* ---------- Screens ---------- */
+.screen{display:none;padding:0 0 10px}
+.screen.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Lesson overlay ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.overlay.on{display:flex;animation:fade .2s}
+.lhead{display:flex;align-items:center;gap:14px;padding:16px 16px 6px;padding-top:max(16px,env(safe-area-inset-top))}
+.lhead .x{font-size:24px;color:var(--tx3);background:none}
+.pbar{flex:1;height:16px;background:var(--card2);border-radius:30px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:30px;transition:width .35s}
+.lhearts{display:flex;align-items:center;gap:4px;color:var(--red);font-weight:800}
+.lbody{flex:1;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column}
+.qtag{color:var(--tx3);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin:6px 0 10px}
+.qtext{font-family:'Fredoka';font-size:22px;line-height:1.2;margin-bottom:18px}
+.qtext small{display:block;font-family:'Outfit';font-weight:700;font-size:14px;color:var(--tx2);margin-top:8px;line-height:1.35}
+
+/* teoría card */
+.teoria{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:6px}
+.teoria .mas{display:flex;justify-content:center;margin-bottom:8px}
+.teoria h2{font-size:21px;margin-bottom:10px;text-align:center}
+.teoria p{color:var(--tx2);font-weight:600;line-height:1.5;font-size:15px;margin-bottom:10px}
+.teoria p:last-child{margin-bottom:0}
+.teoria b{color:var(--tx)}
+.teoria .hl{color:var(--green)}
+.keybox{background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--tx2);line-height:1.45}
+.keybox b{color:var(--gold)}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);
+  border-bottom-width:4px;border-radius:15px;padding:15px 16px;text-align:left;font-size:16px;font-weight:700;
+  transition:transform .06s,background .15s}
+.opt:active{transform:translateY(2px)}
+.opt .k{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-size:13px;color:var(--tx3);flex-shrink:0;font-family:'JetBrains Mono'}
+.opt.sel{border-color:var(--green);background:rgba(34,211,154,.10)}
+.opt.sel .k{border-color:var(--green);color:var(--green)}
+.opt.right{border-color:var(--green);background:rgba(34,211,154,.14)}
+.opt.wrong{border-color:var(--red);background:rgba(255,93,108,.12)}
+.opt.dim{opacity:.5}
+
+/* order / match */
+.bank,.slots{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.chip{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;
+  padding:11px 14px;font-size:15px;font-weight:800}
+.chip:active{transform:translateY(2px)}
+.chip.used{opacity:.25;pointer-events:none}
+.slots{min-height:54px;background:var(--card2);border-radius:14px;padding:9px;border:1px dashed var(--line);align-content:flex-start}
+.slots:empty::before{content:"Tocá las opciones en orden 👇";color:var(--tx3);font-size:13px;font-weight:700;padding:6px}
+.slot{background:var(--card);border:2px solid var(--green);border-radius:11px;padding:9px 12px;font-size:14px;font-weight:800;display:flex;gap:7px;align-items:center}
+.slot .n{color:var(--green);font-family:'JetBrains Mono';font-size:12px}
+
+.matchwrap{display:flex;gap:10px}
+.matchcol{flex:1;display:flex;flex-direction:column;gap:9px}
+.mcell{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;padding:13px 12px;font-size:14px;font-weight:700;text-align:center;min-height:50px;display:flex;align-items:center;justify-content:center}
+.mcell.sel{border-color:var(--blue);background:rgba(79,157,255,.12)}
+.mcell.matched{border-color:var(--green);background:rgba(34,211,154,.12);opacity:.7;pointer-events:none}
+.mcell.miss{border-color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* footer check */
+.lfoot{padding:14px 20px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.btn{width:100%;padding:16px;border-radius:16px;font-family:'Fredoka';font-weight:700;font-size:17px;letter-spacing:.01em;
+  background:linear-gradient(180deg,var(--pink),#e63b93);color:#fff;box-shadow:0 5px 0 var(--pink-sh);transition:transform .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pink-sh)}
+.btn.good{background:linear-gradient(180deg,var(--green),var(--green-d));color:#04231a;box-shadow:0 5px 0 var(--green-sh)}
+.btn.good:active{box-shadow:0 2px 0 var(--green-sh)}
+.btn.ghost{background:var(--card);color:var(--tx2);box-shadow:0 5px 0 #160f22;border:1px solid var(--line)}
+.btn:disabled{opacity:.4;box-shadow:none;pointer-events:none}
+.btn.red{background:linear-gradient(180deg,var(--red),var(--red-d));box-shadow:0 5px 0 #a32743;color:#fff}
+.btn.red:active{box-shadow:0 2px 0 #a32743}
+
+/* feedback bar */
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:110;transform:translateY(100%);transition:transform .25s;
+  padding:16px 20px max(18px,env(safe-area-inset-bottom));border-top-left-radius:22px;border-top-right-radius:22px}
+.fb.on{transform:translateY(0)}
+.fb.good{background:#0f2b22;border-top:2px solid var(--green)}
+.fb.bad{background:#2b1014;border-top:2px solid var(--red)}
+.fb .ft{display:flex;align-items:center;gap:10px;font-family:'Fredoka';font-size:19px;margin-bottom:6px}
+.fb.good .ft{color:var(--green)} .fb.bad .ft{color:var(--red)}
+.fb .fx{font-size:14px;color:var(--tx2);font-weight:600;line-height:1.45}
+.fb .fx b{color:var(--tx)}
+
+/* end screen */
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px;gap:6px}
+.end h2{font-size:30px}
+.endstats{display:flex;gap:12px;margin:20px 0;width:100%}
+.es{flex:1;border-radius:16px;padding:14px;border:2px solid var(--line)}
+.es .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.es .v{font-family:'Fredoka';font-size:24px;margin-top:3px}
+.es.x{border-color:var(--gold)}.es.x .v{color:var(--gold)}
+.es.a{border-color:var(--green)}.es.a .v{color:var(--green)}
+
+/* profile / cards */
+.sec{margin:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sec h3{font-size:17px;margin-bottom:12px}
+.badgegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.badge .bc{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--card2);border:1px solid var(--line)}
+.badge.have .bc{background:linear-gradient(135deg,var(--gold),#ff9d3d);color:#3a2200;border:none;box-shadow:0 4px 12px rgba(255,193,77,.25)}
+.badge .bn{font-size:10px;color:var(--tx2);line-height:1.1;font-weight:700}
+.badge.have .bn{color:var(--tx)}
+.statrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.statrow:last-child{border:none}
+.statrow .v{font-family:'JetBrains Mono';color:var(--green);font-weight:700}
+.bigbtn{display:block;width:calc(100% - 32px);margin:8px 16px;padding:15px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;font-size:15px;display:flex;align-items:center;gap:12px}
+.bigbtn .e{font-size:20px}
+
+/* practice/review chips on home */
+.quickrow{display:flex;gap:10px;padding:0 16px 6px}
+.quick{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:3px}
+.quick .qe{font-size:22px}.quick .ql{font-size:13px;font-weight:800}.quick .qs{font-size:11px;color:var(--tx2)}
+
+/* toast */
+.toast{position:fixed;left:50%;top:80px;transform:transl(-50%,-20px);z-index:200;background:var(--card2);
+  border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:800;font-size:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none;display:flex;gap:8px;align-items:center;left:50%;transform:translateX(-50%) translateY(-20px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
+.modal.on{display:flex;animation:fade .2s}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center}
+.mcard h3{font-size:21px;margin:10px 0 8px}
+.mcard p{color:var(--tx2);font-size:14px;line-height:1.5;font-weight:600;margin-bottom:16px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#savedtag{font-size:11px;font-weight:800;color:var(--green);background:rgba(60,200,140,.12);border:1px solid rgba(60,200,140,.35);padding:3px 8px;border-radius:8px;margin-right:8px;opacity:0;transform:translateY(-3px);transition:opacity .25s,transform .25s;pointer-events:none}
+#savedtag.on{opacity:1;transform:translateY(0)}
+.diffrow{display:flex;gap:8px;margin-top:4px}
+.diffbtn{flex:1;border:2px solid var(--line,#2a3040);background:transparent;color:var(--tx2);font-weight:800;padding:12px;border-radius:14px;cursor:pointer;font-size:14px;transition:.15s}
+.diffbtn.act{border-color:var(--green);color:var(--tx);background:rgba(60,200,140,.10)}
+.diffbtn .dd{display:block;font-size:11px;font-weight:600;color:var(--tx3);margin-top:3px}
+.diffbtn.act .dd{color:var(--tx2)}
+.lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);font-weight:700}
+.lg .dot{width:12px;height:12px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar" id="topbar">
+    <div class="stat flame"><span class="ico">🔥</span><span class="mono num" id="t-streak">0</span></div>
+    <div class="stat gem"><span class="ico">💎</span><span class="mono num" id="t-gems">0</span></div>
+    <div class="stat xp"><span class="ico">⚡</span><span class="mono num" id="t-xp">0</span></div>
+    <div class="spacer"></div>
+    <span id="savedtag">Guardado ✓</span>
+    <div class="stat heart" onclick="openShop()" style="cursor:pointer" title="Rellenar corazones con gemas"><span class="ico">❤️</span><span class="mono num" id="t-hearts">5</span></div>
+  </div>
+
+  <!-- ===== HOME / MAPA ===== -->
+  <section class="screen on" id="sc-learn">
+    <div class="hero">
+      <h1 id="hero-title">TradingQuest</h1>
+      <p id="hero-sub">Aprendé a operar jugando. Subí de a un nivel.</p>
+    </div>
+    <div class="quickrow">
+      <button class="quick" onclick="startReview()"><span class="qe">🎯</span><span class="ql">Práctica libre</span><span class="qs">Repasá y recuperá ❤️</span></button>
+      <button class="quick" onclick="go('sc-guide')"><span class="qe">📖</span><span class="ql">Guía rápida</span><span class="qs">Cómo se juega</span></button>
+    </div>
+    <div id="map"></div>
+    <div style="text-align:center;color:var(--tx3);font-size:12px;padding:18px">Más mundos en camino 🚀</div>
+  </section>
+
+  <!-- ===== PERFIL ===== -->
+  <section class="screen" id="sc-profile">
+    <div class="hero"><h1>Tu progreso</h1><p>Lo que vas construyendo, operación a operación.</p></div>
+    <div class="sec">
+      <h3>📊 Estadísticas</h3>
+      <div class="statrow"><span>XP total</span><span class="v" id="p-xp">0</span></div>
+      <div class="statrow"><span>Racha actual</span><span class="v" id="p-streak">0 días</span></div>
+      <div class="statrow"><span>Mejor racha</span><span class="v" id="p-best">0 días</span></div>
+      <div class="statrow"><span>Lecciones completadas</span><span class="v" id="p-lessons">0</span></div>
+      <div class="statrow"><span>Coronas 👑</span><span class="v" id="p-crowns">0</span></div>
+      <div class="statrow"><span>Precisión</span><span class="v" id="p-acc">—</span></div>
+    </div>
+    <div class="sec">
+      <h3>🔥 Modo Experto</h3>
+      <p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px">Jugás en <b style="color:var(--tx)">Experto</b>: 3 corazones y las opciones se barajan en cada pregunta. Sin atajos.</p>
+    </div>
+    <div class="sec">
+      <h3>🏅 Logros</h3>
+      <div class="badgegrid" id="badgegrid"></div>
+    </div>
+    <button class="bigbtn" onclick="exportData()"><span class="e">⬇️</span> Exportar mi progreso (backup)</button>
+    <label class="bigbtn" style="cursor:pointer"><span class="e">⬆️</span> Importar progreso<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+    <button class="bigbtn" onclick="resetAll()"><span class="e">🗑️</span> Reiniciar todo</button>
+  </section>
+
+  <!-- ===== GUÍA ===== -->
+  <section class="screen" id="sc-guide">
+    <div class="hero"><h1>Guía rápida</h1><p>30 segundos y a jugar.</p></div>
+    <div class="sec"><h3>🎮 Cómo funciona</h3>
+      <p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px">Avanzás por <b style="color:var(--tx)">mundos</b>, de lo básico (el ABC) hasta la lógica avanzada de los setups y los activos. Cada nodo es una lección: primero una mini-teoría y después preguntas dinámicas.</p>
+    </div>
+    <div class="sec"><h3>💾 Tu progreso se guarda solo</h3><p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px">No tenés que guardar nada: cada respuesta queda <b style="color:var(--green)">grabada automáticamente</b> en este equipo. Vas a ver un <b style="color:var(--green)">"Guardado ✓"</b> arriba a la derecha. Si cerrás y volvés a abrir <b>el mismo archivo</b>, está todo. El botón <b>Exportar</b> del Perfil es solo un backup extra por si querés moverlo a otra compu.</p></div>
+    <div class="sec"><h3>❤️ Vidas</h3><p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px">Empezás con 3 corazones. Cada error te cuesta uno. Se regeneran solos (1 cada 30 min), los recuperás con la <b style="color:var(--tx)">Práctica libre</b>, o los <b style="color:var(--tx)">comprás con gemas</b> 💎.</p></div>
+    <div class="sec"><h3>⚡🔥💎 Recompensas</h3><p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px"><b style="color:var(--tx)">XP</b> por cada acierto, <b style="color:var(--tx)">racha</b> 🔥 por entrar cada día, y <b style="color:var(--tx)">gemas</b> 💎 al terminar lecciones. ¿Para qué sirven las gemas? Para <b style="color:var(--tx)">rellenar corazones</b> y seguir jugando sin esperar: tocá el ❤️ de arriba para abrir la tienda. Las <b style="color:var(--tx)">coronas</b> 👑 miden qué tan fino completaste cada lección: <b>3</b> sin errores, <b>2</b> con un error, <b>1</b> con más.</p></div>
+    <div class="sec"><h3>🔥 Modo Experto</h3><p style="color:var(--tx2);line-height:1.6;font-weight:600;font-size:14px">El juego es <b style="color:var(--tx)">nivel Experto</b>: 3 corazones, las opciones se <b>barajan</b> en cada pregunta y hay preguntas capciosas y de cálculo. Leé con atención: la respuesta obvia no siempre es la correcta.</p></div>
+  </section>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="botnav">
+  <div class="inner">
+    <button class="tab active" data-sc="sc-learn" onclick="go('sc-learn')"><span class="ti">🗺️</span>Aprender</button>
+    <button class="tab" data-sc="sc-guide" onclick="go('sc-guide')"><span class="ti">📖</span>Guía</button>
+    <button class="tab" data-sc="sc-profile" onclick="go('sc-profile')"><span class="ti">👤</span>Perfil</button>
+  </div>
+</nav>
+
+<!-- ===== LESSON OVERLAY ===== -->
+<div class="overlay" id="lesson">
+  <div class="lhead">
+    <button class="x" onclick="quitLesson()">✕</button>
+    <div class="pbar"><i id="lprog"></i></div>
+    <div class="lhearts"><span>❤️</span><span class="mono" id="lhearts">5</span></div>
+  </div>
+  <div class="lbody" id="lbody"></div>
+  <div class="lfoot"><button class="btn" id="checkbtn" disabled onclick="onCheck()">Comprobar</button></div>
+</div>
+
+<!-- feedback -->
+<div class="fb" id="fb">
+  <div class="ft" id="fb-t"></div>
+  <div class="fx" id="fb-x"></div>
+  <button class="btn" id="fb-btn" style="margin-top:14px">Continuar</button>
+</div>
+
+<!-- toast & modal -->
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
+
+<script>
+/* ============================================================
+   TradingQuest — motor de juego (single-file PWA)
+   ============================================================ */
+
+/* ---------- Mascota: una velita japonesa ---------- */
+function masco(mood,size){
+  size=size||120;
+  var bull = mood==='happy'||mood==='party';
+  var col = bull? 'var(--green)':'var(--red)';
+  var sh  = bull? 'var(--green-sh)':'var(--red-d)';
+  var eyes = mood==='sad'
+    ? '<circle cx="42" cy="60" r="5" fill="#0d0f14"/><circle cx="66" cy="60" r="5" fill="#0d0f14"/><path d="M36 50 L48 54 M72 50 L60 54" stroke="#0d0f14" stroke-width="3" stroke-linecap="round"/>'
+    : '<circle cx="42" cy="58" r="6" fill="#0d0f14"/><circle cx="66" cy="58" r="6" fill="#0d0f14"/><circle cx="44" cy="56" r="2" fill="#fff"/><circle cx="68" cy="56" r="2" fill="#fff"/>';
+  var mouth = mood==='sad'
+    ? '<path d="M44 76 Q54 70 64 76" stroke="#0d0f14" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M44 70 Q54 80 64 70" stroke="#0d0f14" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  var party = mood==='party' ? '<text x="84" y="26" font-size="22">🎉</text>' : '';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 108 130">'+
+    '<line x1="54" y1="6" x2="54" y2="34" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/>'+
+    '<line x1="54" y1="96" x2="54" y2="124" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/>'+
+    '<rect x="26" y="34" width="56" height="62" rx="16" fill="'+col+'"/>'+
+    '<rect x="26" y="34" width="56" height="62" rx="16" fill="none" stroke="'+sh+'" stroke-width="0"/>'+
+    eyes+mouth+party+'</svg>';
+}
+
+/* ---------- Estado ---------- */
+var KEY='mc_tradingquest_v1';
+var defaultState={xp:0,gems:0,hearts:3,maxHearts:3,lastHeartTs:Date.now(),
+  streak:0,bestStreak:0,lastDay:null,
+  difficulty:'experto', diffChosen:true,
+  lessons:{}, totalAns:0, totalCorrect:0, badges:[]};
+var S=load();
+S.difficulty='experto'; // modo único: Experto
+syncDifficulty();
+
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r)return Object.assign({},defaultState,r);}catch(e){}return JSON.parse(JSON.stringify(defaultState));}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));flashSaved();}
+
+/* ---------- Dificultad (modo único: Experto) ---------- */
+function syncDifficulty(){
+  S.difficulty='experto';
+  S.maxHearts = 3;
+  if(S.hearts>S.maxHearts)S.hearts=S.maxHearts;
+}
+
+/* ---------- Indicador de autoguardado ---------- */
+var _savedTimer=null;
+function flashSaved(){
+  var el=document.getElementById('savedtag');
+  if(!el)return;
+  el.classList.add('on');
+  clearTimeout(_savedTimer);
+  _savedTimer=setTimeout(function(){el.classList.remove('on')},1400);
+}
+
+/* ---------- Vidas que regeneran ---------- */
+var REGEN=30*60*1000;
+function regenHearts(){
+  if(S.hearts>=S.maxHearts){S.lastHeartTs=Date.now();return;}
+  var n=Math.floor((Date.now()-S.lastHeartTs)/REGEN);
+  if(n>0){S.hearts=Math.min(S.maxHearts,S.hearts+n);S.lastHeartTs+=n*REGEN;if(S.hearts>=S.maxHearts)S.lastHeartTs=Date.now();save();}
+}
+
+/* ---------- Racha diaria ---------- */
+function today(){return new Date().toISOString().slice(0,10);}
+function touchStreak(){
+  var t=today();
+  if(S.lastDay===t)return;
+  var y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  S.streak = (S.lastDay===y)? S.streak+1 : 1;
+  S.lastDay=t;
+  if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+  save();
+}
+
+/* ============================================================
+   CONTENIDO — Mundos y lecciones
+   ============================================================ */
+var WORLDS=[
+{id:"abc",title:"El ABC del Trading",subtitle:"Desde cero absoluto",emoji:"🌱",color:"var(--green)",shadow:"var(--green-sh)",lessons:[
+  {id:"abc1",title:"¿Qué es operar?",icon:"💡",
+   intro:{title:"Trading en una frase",body:[
+     "Operar es comprar y vender buscando ganar con la <span class='hl'>diferencia de precio</span>. No se adivina el futuro: se gestionan probabilidades."],
+     key:"Trading = probabilidad + gestión. Que tus aciertos paguen más que tus errores."},
+   questions:[
+     {type:"choice",q:"¿De dónde sale el resultado de un trade?",options:["Del movimiento del precio entre entrada y salida","De los intereses que paga el broker","De dividendos garantizados por la posición","De una comisión a tu favor"],answer:0,explain:"Correcto: ganás o perdés por cuánto se movió el precio entre que entraste y saliste. El broker no te paga intereses por operar, y los dividendos son de acciones mantenidas, no del trade en sí."},
+     {type:"bool",q:"Para ser rentable hay que acertar la mayoría de las operaciones.",answer:false,explain:"Falso, y es la confusión más común. Con un R:R de 1:3 podés acertar el 40% y ganar igual. Lo que decide la rentabilidad no es cuántas veces acertás, sino cuánto ganás cuando acertás frente a cuánto perdés cuando fallás."},
+     {type:"choice",q:"¿Qué separa a un trader de un inversor de largo plazo?",options:["El horizonte temporal (corto/medio plazo)","Que el trader nunca usa stop loss","Que el inversor opera en 5 minutos","Que el trader no analiza el precio"],answer:0,explain:"La diferencia es el horizonte: el trader busca movimientos de minutos a días (day, swing, scalp); el inversor piensa en meses o años. Ambos analizan el precio y ambos deberían gestionar riesgo."},
+     {type:"choice",q:"La mentalidad correcta se parece más a…",options:["Un negocio de probabilidades repetido muchas veces","Un casino donde apostás a ganar siempre","Adivinar el próximo movimiento","Una corazonada bien entrenada"],answer:0,explain:"Es un negocio estadístico: una ventaja (edge) pequeña repetida muchas veces. 'Apostar a ganar siempre' y 'la corazonada' son justamente las trampas que funden cuentas, porque ignoran que vas a fallar seguido."}
+   ]},
+  {id:"abc2",title:"El broker y el precio",icon:"🏦",
+   intro:{title:"Quién te da el precio",body:[
+     "El <b>broker</b> te muestra dos precios: <b>bid</b> (al que vendés) y <b>ask</b> (al que comprás). La diferencia es el <span class='hl'>spread</span>, tu costo de entrada."],
+     key:"Spread = ask − bid. Comprás al ask, vendés al bid."},
+   questions:[
+     {type:"choice",q:"El spread es…",options:["La diferencia entre el ask y el bid","Una comisión fija que cobra el banco","Un impuesto sobre la ganancia","El tamaño del lote que operás"],answer:0,explain:"Spread = ask − bid. Por eso cada trade arranca levemente en negativo: entrás al ask y, si cerraras al instante, saldrías al bid (más bajo). No es un impuesto ni una comisión aparte."},
+     {type:"bool",q:"A más liquidez, normalmente el spread es más grande.",answer:false,explain:"Falso: es al revés. Más liquidez (más compradores y vendedores) aprieta el spread. EUR/USD es líquido y tiene spread fino; un exótico o el oro, menos líquidos, tienen spread más ancho."},
+     {type:"choice",q:"Apretás 'comprar' a mercado. Entrás al precio…",options:["Ask (el más alto de los dos)","Bid (el más bajo de los dos)","El punto medio entre ambos","El cierre de la vela anterior"],answer:0,explain:"Comprás al ask y vendés al bid. La trampa está en que el ask es el más alto: por eso el spread te juega en contra apenas entrás, antes de que el precio se mueva."},
+     {type:"match",q:"Emparejá cada término con su definición:",pairs:[["Bid","Precio al que vendés"],["Ask","Precio al que comprás"],["Spread","Diferencia bid/ask"],["Liquidez","Facilidad de entrar y salir"]],explain:"Bid vende, ask compra, spread es la diferencia entre ambos, y la liquidez es qué tan fácil entrás y salís sin mover el precio."}
+   ]},
+  {id:"abc3",title:"Pip, lote y apalancamiento",icon:"📏",
+   intro:{title:"El tamaño importa",body:[
+     "El <b>pip</b> es el movimiento mínimo de un par (4ª decimal; 2ª en pares con JPY). El <b>lote</b> es el tamaño de la posición. El <b>apalancamiento</b> multiplica ganancias… y pérdidas."],
+     key:"El riesgo lo definís vos con el tamaño y el stop, no el apalancamiento del broker."},
+   questions:[
+     {type:"choice",q:"En USD/JPY, ¿en qué decimal está el pip?",options:["En la 2ª decimal","En la 4ª decimal","En la 1ª decimal","En la 6ª decimal"],answer:0,explain:"Ojo con esta: en la mayoría de pares el pip es la 4ª decimal, PERO en los pares con yen (JPY) es la 2ª. Por eso un movimiento de 1,00 en USD/JPY son 100 pips, no 10.000."},
+     {type:"bool",q:"Más apalancamiento obliga a arriesgar más por operación.",answer:false,explain:"Falso, y es clave entenderlo. El apalancamiento solo te habilita a mover más capital; cuánto arriesgás lo definís vos con el tamaño de la posición y la distancia al stop. Podés tener 1:500 y arriesgar el 0,5%."},
+     {type:"choice",q:"¿Qué define realmente cuánto arriesgás en un trade?",options:["El tamaño de posición × la distancia al stop","El apalancamiento que ofrece el broker","El spread del par","La sesión en la que operás"],answer:0,explain:"Riesgo = tamaño de posición × distancia al SL (en dinero). El apalancamiento y el spread influyen en otras cosas, pero no determinan tu riesgo: ese lo fijás vos antes de entrar."},
+     {type:"order",q:"Ordená de menor a mayor tamaño:",items:["Micro lote","Mini lote","Lote estándar"],explain:"Micro = 1.000 unidades → Mini = 10.000 → Estándar = 100.000. Cada salto es ×10, y multiplica por igual el valor del pip."}
+   ]},
+  {id:"abc4",title:"Tipos de órdenes",icon:"🎛️",
+   intro:{title:"Cómo le decís al mercado qué querés",body:[
+     "<b>Market</b>: entrás ya. <b>Limit</b>: entrás a un precio mejor que el actual. <b>Stop</b>: entrás cuando rompe un nivel. Y siempre: <b>SL</b> (protección) y <b>TP</b> (objetivo)."],
+     key:"SL y TP no son opcionales: son el plan escrito antes de entrar."},
+   questions:[
+     {type:"choice",q:"El precio está en 1,1000 y querés COMPRAR, pero solo si baja a 1,0950. ¿Qué orden usás?",options:["Buy limit en 1,0950","Buy stop en 1,0950","Market ahora","Sell limit en 1,0950"],answer:0,explain:"Una compra a un precio MEJOR (más bajo) que el actual es un buy limit. El buy stop, en cambio, compra cuando el precio SUBE y rompe un nivel: es lo contrario. Esta confusión limit/stop hace entrar al revés."},
+     {type:"bool",q:"Si tengo un buen análisis, puedo entrar sin Stop Loss.",answer:false,explain:"Falso, sin excepciones. Por muy bueno que sea el análisis, una sola operación sin SL puede borrar semanas de ganancias si el precio se va en contra con fuerza. El SL no es opcional: es lo que mantiene viva la cuenta."},
+     {type:"choice",q:"¿Dónde conviene ubicar el TP?",options:["En estructura: máximos/mínimos o inicio de patrón","En un número redondo, siempre","A una distancia fija de pips","Donde la posición ya esté en ganancia"],answer:0,explain:"El objetivo se apoya en estructura (dónde es probable que el precio reaccione). Un número redondo o una distancia fija ignoran el gráfico, y mover el TP 'a donde ya gana' es operar la emoción, no el plan."},
+     {type:"choice",q:"Operar sin Stop Loss…",options:["Es una falta grave de gestión de riesgo","Es lo que hacen los profesionales","Sale más barato en spread","Conviene en activos volátiles"],answer:0,explain:"Es el error que más cuentas funde. Lo profesional es exactamente lo contrario: definir el SL antes de entrar. Y en activos volátiles (como el oro) el SL es MÁS necesario, no menos."}
+   ]}
+]},
+
+{id:"velas",title:"Velas y Gráficos",subtitle:"Leer el precio",emoji:"🕯️",color:"var(--blue)",shadow:"#2b6fc0",lessons:[
+  {id:"vel1",title:"La vela japonesa",icon:"🕯️",
+   intro:{title:"Anatomía de una vela",body:[
+     "Cada vela cuenta 4 datos: <b>apertura, cierre, máximo y mínimo</b>. El <b>cuerpo</b> va de apertura a cierre; las <b>mechas</b> marcan los extremos."],
+     key:"El cuerpo manda, el cierre confirma, la mecha avisa rechazo."},
+   questions:[
+     {type:"choice",q:"Para confirmar una ruptura, ¿qué dato de la vela mirás?",options:["El cierre del cuerpo","El máximo que tocó la mecha","La apertura","Cuál es más larga, la mecha o el cuerpo"],answer:0,explain:"Lo que valida una ruptura es el CIERRE con cuerpo del lado buscado, no hasta dónde llegó la mecha. Una vela puede pinchar la zona con la mecha y cerrar del lado contrario: eso es rechazo, no ruptura."},
+     {type:"bool",q:"Una vela con mecha superior larga y cuerpo chico abajo es señal alcista fuerte.",answer:false,explain:"Falso: esa figura (mecha larga arriba) muestra que el precio subió pero lo devolvieron, o sea RECHAZO en esa zona. Es una pista bajista o de freno, no alcista. La mecha cuenta dónde no quiso quedarse el precio."},
+     {type:"choice",q:"Una mecha inferior larga suele indicar…",options:["Que rechazaron las caídas (compradores defendiendo)","Que la vela no tiene cuerpo","Que la apertura fue muy alta","Que no pasó nada relevante"],answer:0,explain:"Una mecha larga abajo dice que el precio cayó pero lo recompraron y cerró más arriba: rechazo de la caída. Es información, no ruido; marca una zona donde apareció demanda."},
+     {type:"match",q:"Emparejá cada parte de la vela:",pairs:[["Cuerpo","De apertura a cierre"],["Mecha","Máximo/mínimo del período"],["Alcista","Cierra arriba de la apertura"],["Bajista","Cierra abajo de la apertura"]],explain:"El cuerpo es el rango apertura-cierre; las mechas, los extremos. Alcista = cierre por encima de la apertura; bajista = por debajo."}
+   ]},
+  {id:"vel2",title:"Temporalidades",icon:"⏱️",
+   intro:{title:"Multi-timeframe",body:[
+     "El mismo precio se ve distinto en diario, 4h, 1h, 15m, 5m. Regla de oro: <span class='hl'>el timeframe mayor manda la dirección</span> y el menor afina la entrada."],
+     key:"Contexto arriba, gatillo abajo. Siempre de mayor a menor."},
+   questions:[
+     {type:"choice",q:"En diario la tendencia es bajista, pero en 5m ves un impulso alcista. ¿Qué tiene más peso?",options:["El diario: el timeframe mayor manda la dirección","El 5m: es el dato más reciente","Los dos por igual, da lo mismo","El 5m, porque ahí ejecutás"],answer:0,explain:"El timeframe mayor define el sesgo. Ese impulso alcista en 5m, contra un diario bajista, suele ser solo un rebote dentro de la tendencia. Operarlo a favor (comprando) es remar contra la corriente."},
+     {type:"bool",q:"Conviene definir la dirección en un timeframe bajo y después confirmar en uno alto.",answer:false,explain:"Falso: el orden es al revés (top-down). Primero el timeframe ALTO da contexto y dirección, y después bajás a afinar el gatillo. Empezar por abajo te hace ver señales que el contexto grande contradice."},
+     {type:"order",q:"Ordená de mayor a menor temporalidad (como las analizás):",items:["Diario","4 horas","1 hora","5 minutos"],explain:"Diario → 4h → 1h → 5m. Vas del contexto (arriba) al gatillo (abajo); nunca al revés."},
+     {type:"choice",q:"¿En qué temporalidad se ejecuta el gatillo de entrada?",options:["En una temporalidad baja (5m o 15m)","En el diario","En el semanal","En el mensual"],answer:0,explain:"El contexto vive en los timeframes altos, pero la entrada fina se afina abajo (5m/15m), donde aparece la confirmación. Arriba decidís el QUÉ; abajo, el CUÁNDO exacto."}
+   ]},
+  {id:"vel3",title:"Soporte y resistencia",icon:"🧱",
+   intro:{title:"Zonas que importan",body:[
+     "El <b>soporte</b> frena caídas; la <b>resistencia</b>, subidas. Son <span class='hl'>zonas</span>, no líneas exactas, y cuantas más veces se respetan, más fuertes son."],
+     key:"S/R confirmada por toques previos = la zona donde nacen las entradas."},
+   questions:[
+     {type:"choice",q:"Una zona de soporte es donde…",options:["El precio tiende a frenar las caídas","El precio rebota siempre, sin fallar nunca","El precio acelera la caída","El volumen desaparece"],answer:0,explain:"El soporte es una zona donde suelen aparecer compradores y frenarse las caídas. Ojo con 'siempre, sin fallar': ningún soporte es garantía; son zonas de probabilidad, no muros, y pueden romperse."},
+     {type:"bool",q:"Cuando una resistencia se rompe con fuerza, deja de tener importancia.",answer:false,explain:"Falso: al romperse, una resistencia suele invertir su rol y pasar a actuar como soporte (el clásico flip). Lejos de perder importancia, esa zona sigue siendo clave, ahora desde el otro lado."},
+     {type:"choice",q:"¿Qué hace MÁS fiable a una zona de S/R?",options:["Que el precio la haya respetado varias veces","Que coincida con un número redondo","Que esté dibujada con precisión al píxel","Que sea muy reciente, de hoy"],answer:0,explain:"La validez viene de los toques previos: cuántas veces el precio reaccionó ahí. Un número redondo puede ayudar como confluencia, pero por sí solo no valida nada, y la precisión del dibujo es secundaria: son zonas, no líneas."},
+     {type:"choice",q:"El precio llega a una S/R importante. ¿Qué confirma que hay setup?",options:["Que se frene y gire (reacción)","Que la atraviese sin reaccionar","Que llegue de lado, sin fuerza","Que apenas la toque y siga igual"],answer:0,explain:"Lo que activa el contexto es la REACCIÓN: el precio llega con fuerza, se frena y gira. Si la atraviesa sin inmutarse, la zona no está funcionando, y si llega de lado y sin fuerza, no hay impulso que operar."}
+   ]},
+  {id:"vel4",title:"Tendencia y estructura",icon:"📈",
+   intro:{title:"La estructura del mercado",body:[
+     "Tendencia <b>alcista</b> = máximos y mínimos crecientes (HH/HL). <b>Bajista</b> = decrecientes (LH/LL). Sin eso, es <span class='hl'>rango</span>."],
+     key:"HH+HL = alcista. LH+LL = bajista. Romper estructura avisa cambio o continuación."},
+   questions:[
+     {type:"choice",q:"¿Qué describe una tendencia alcista sana?",options:["Máximos más altos y mínimos más altos (HH/HL)","Máximos más altos pero mínimos más bajos","Máximos y mínimos más bajos","Máximos iguales y mínimos iguales"],answer:0,explain:"Alcista = HH + HL: cada techo y cada piso quedan más arriba. La opción 'máximos más altos pero mínimos más bajos' describe expansión/volatilidad sin tendencia limpia, y 'iguales' es rango. Detalle fino: hacen falta LAS DOS condiciones."},
+     {type:"bool",q:"Buscar un techo para vender en plena tendencia alcista fuerte tiene la probabilidad a favor.",answer:false,explain:"Falso: vender contra una tendencia alcista clara es remar contra la corriente y baja tu probabilidad. 'Picar el techo' es tentador pero estadísticamente caro; lo de mayor edge es operar a favor de la tendencia."},
+     {type:"choice",q:"¿Cuándo conviene operar un setup de continuación?",options:["Con una tendencia clara ya establecida","En un rango sin dirección","Justo cuando la tendencia se está agotando","En contra de la tendencia dominante"],answer:0,explain:"La continuación necesita una tendencia que continuar. En rango no hay qué continuar, y operarla 'cuando se agota' o 'en contra' es confundir continuación con reversión."},
+     {type:"choice",q:"En tendencia alcista, el precio rompe el último mínimo relevante. Eso sugiere…",options:["Posible cambio de carácter (CHoCH): ojo al giro","Que la tendencia alcista se fortalece","Que conviene comprar más fuerte","Que es solo ruido sin importancia"],answer:0,explain:"Romper un mínimo relevante EN CONTRA de la tendencia es un CHoCH: la primera señal de que la dirección puede estar cambiando. Leerlo como 'la tendencia se fortalece' es justo lo opuesto a lo que el gráfico está avisando."}
+   ]}
+]}
+];
+
+/* === más mundos === */
+WORLDS.push(
+{id:"psico",title:"Mente y Filosofía",subtitle:"Mentalidad y disciplina",emoji:"🧠",color:"var(--pink)",shadow:"#c14d85",lessons:[
+  {id:"ps1",title:"Proceso vs resultado",icon:"🎯",
+   intro:{title:"Pensar en proceso",body:[
+     "Un buen trade puede perder y uno malo puede ganar. Por eso no medís una operación por el resultado, sino por si <b>seguiste tu plan</b>.",
+     "El mercado paga al azar en el corto plazo. Tu trabajo es repetir un <span class='hl'>proceso con edge</span> tantas veces que la estadística se imponga.",
+     "Si te enganchás al resultado de cada trade, tomás decisiones emocionales. Si te enganchás al proceso, ganás consistencia."],
+     key:"Juzgá la decisión, no el resultado. El dinero es consecuencia."},
+   questions:[
+     {type:"choice",q:"¿Cómo evaluás si una operación estuvo bien tomada?",options:["Por si respetaste tu plan y tu riesgo","Solo por si ganó dinero","Por cuánto ganó tu colega","Por el color de la vela"],answer:0,explain:"Un trade puede perder y estar perfectamente ejecutado. Se juzga el proceso."},
+     {type:"bool",q:"Un trade ganador siempre fue una buena decisión.",answer:false,explain:"Podés ganar con una decisión pésima (suerte). Eso refuerza malos hábitos."},
+     {type:"choice",q:"El edge (ventaja) se materializa…",options:["A lo largo de muchas operaciones","En un solo trade","Cada día sí o sí","Solo en oro"],answer:0,explain:"Es estadística: necesitás muchas repeticiones para que la ventaja se note."},
+     {type:"choice",q:"Engancharse al resultado de cada trade lleva a…",options:["Decisiones emocionales e inconsistencia","Mayor disciplina","Mejores entradas","Spreads más bajos"],answer:0,explain:"El foco en el resultado inmediato dispara miedo, codicia y revancha."}
+   ]},
+  {id:"ps2",title:"Los sesgos que funden",icon:"🪤",
+   intro:{title:"Tus enemigos internos",body:[
+     "<b>FOMO</b>: entrar por miedo a perderte el movimiento, sin setup. <b>Aversión a la pérdida</b>: el dolor de perder pesa el doble que el placer de ganar, y te hace sostener perdedores y cortar ganadores.",
+     "<b>Exceso de confianza</b> tras una racha ganadora, <b>sesgo de confirmación</b> (ver solo lo que valida tu idea) y <b>revancha</b> (recuperar lo perdido rápido).",
+     "Nombrar el sesgo en el momento ya te devuelve el control: pasás de reaccionar a observar."],
+     key:"El sesgo que no nombrás, te opera a vos."},
+   questions:[
+     {type:"choice",q:"Entrás de golpe porque 'se está yendo sin vos', sin que haya setup. Eso es…",options:["FOMO","Disciplina","Gestión de riesgo","Análisis técnico"],answer:0,explain:"FOMO: fear of missing out. Entrada impulsiva sin confirmación ni riesgo definido."},
+     {type:"choice",q:"Sostenés un perdedor 'hasta que vuelva' y cortás los ganadores temprano. Sesgo:",options:["Aversión a la pérdida","Exceso de confianza","FOMO","Anclaje"],answer:0,explain:"La aversión a la pérdida hace doler la pérdida el doble; por eso la evitás cerrando tarde."},
+     {type:"bool",q:"Tras 5 trades ganadores seguidos es buen momento para subir mucho el riesgo.",answer:false,explain:"Eso es exceso de confianza: la racha no cambia tu probabilidad por trade. El riesgo se mantiene."},
+     {type:"match",q:"Emparejá cada sesgo con su trampa:",pairs:[["FOMO","Entrar sin setup por las dudas"],["Revancha","Recuperar lo perdido rápido"],["Confirmación","Ver solo lo que te da la razón"],["Aversión a la pérdida","Cortar ganadores, sostener perdedores"]],explain:"Reconocer el patrón en vivo es la mitad de la solución."}
+   ]},
+  {id:"ps3",title:"Miedo y codicia",icon:"😱",
+   intro:{title:"El péndulo emocional",body:[
+     "El mercado se mueve entre <b>miedo</b> y <b>codicia</b>. El miedo te saca de buenos trades antes de tiempo; la codicia te hace sobreoperar y mover el TP 'un poquito más'.",
+     "La herramienta no es 'no sentir', es <span class='hl'>sentir y no actuar</span> sobre la emoción. El plan se escribe antes, en frío.",
+     "Reglas mecánicas (SL, TP, tamaño) existen justamente para protegerte de tu yo emocional del momento."],
+     key:"Decisiones en frío, ejecución en piloto automático."},
+   questions:[
+     {type:"choice",q:"Mover el take profit 'un poquito más' cuando ya llegó suele ser…",options:["Codicia","Prudencia","Buen análisis","Gestión de riesgo"],answer:0,explain:"La codicia rompe el plan. Si querés correr ganancias, definí esa regla ANTES, no en caliente."},
+     {type:"bool",q:"El objetivo es no sentir ninguna emoción al operar.",answer:false,explain:"Vas a sentir. La meta es no actuar sobre la emoción: dejar que mande el plan."},
+     {type:"choice",q:"¿Para qué sirven las reglas mecánicas (SL/TP/tamaño)?",options:["Para protegerte de tu yo emocional del momento","Para complicar el trading","Para impresionar colegas","Para nada"],answer:0,explain:"Son tu plan en frío blindado contra el impulso en caliente."},
+     {type:"choice",q:"El miedo, mal gestionado, te lleva a…",options:["Cerrar buenos trades antes de tiempo","Aguantar más los ganadores","Respetar el plan","Operar mejor"],answer:0,explain:"El miedo corta ganadores y te paraliza ante setups válidos."}
+   ]},
+  {id:"ps4",title:"Disciplina y rutina",icon:"📿",
+   intro:{title:"La consistencia se construye",body:[
+     "La disciplina no es fuerza de voluntad infinita: es <b>sistema</b>. Rutina previa (revisar contexto), checklist de entrada, y journal después.",
+     "Un buen <b>journal</b> con un módulo de auto-revisión (ASR) es exactamente esto: convierte cada operación en dato y en aprendizaje, sin culpa ni euforia.",
+     "Un buen criterio: una versión funcional y pulida antes que diez a medias. Lo mismo con la operativa: pocas estrategias bien ejecutadas."],
+     key:"Disciplina = sistema + repetición. El journal es tu memoria honesta."},
+   questions:[
+     {type:"choice",q:"La disciplina sostenible se apoya sobre todo en…",options:["Un sistema y rutinas (checklist, journal)","Pura fuerza de voluntad","Motivación diaria","Suerte"],answer:0,explain:"Los sistemas vencen a la voluntad: checklist + journal + reglas claras."},
+     {type:"bool",q:"Registrar cada operación en un journal mejora la consistencia.",answer:true,explain:"Convierte la experiencia en datos accionables. Tu ASR hace justo eso."},
+     {type:"choice",q:"¿Qué refleja mejor tu criterio de trabajo?",options:["Pocas estrategias bien ejecutadas","Muchas estrategias a medias","Cambiar de sistema cada semana","Operar todo lo que se mueva"],answer:0,explain:"Profundidad y ejecución pulida le ganan a la dispersión."},
+     {type:"choice",q:"El propósito del journal NO es…",options:["Castigarte por las pérdidas","Detectar patrones de error","Medir tu precisión","Mejorar la ejecución"],answer:0,explain:"El journal es aprendizaje, no látigo. Dato, no culpa."}
+   ]}
+]},
+{id:"riesgo",title:"Gestión de Riesgo",subtitle:"Lo que mantiene viva tu cuenta",emoji:"🛡️",color:"var(--red)",shadow:"#b8313f",lessons:[
+  {id:"rk1",title:"Ratio Riesgo:Beneficio",icon:"⚖️",
+   intro:{title:"El R:R hace el trabajo pesado",body:[
+     "El <b>R:R</b> compara lo que arriesgás (al SL) contra lo que buscás (al TP). Con un R:R sano podés fallar más de lo que acertás y aún así crecer."],
+     key:"Buen R:R = te podés equivocar seguido y crecer igual."},
+   questions:[
+     {type:"choice",q:"Arriesgás US$50 al SL y buscás US$150 al TP. ¿Cuál es tu R:R?",options:["1:3","3:1","1:2","1:1,5"],answer:0,explain:"R:R = recompensa/riesgo = 150/50 = 3 → se escribe 1:3 (arriesgás 1 para buscar 3). 3:1 es al revés (arriesgar 3 para ganar 1): pésimo, y es justo la confusión a evitar."},
+     {type:"bool",q:"Con un R:R de 1:3 necesitás acertar más del 50% para ganar.",answer:false,explain:"Falso: con 1:3 el punto de equilibrio está cerca del 25-30% de aciertos. Acertando un 40% ya sos claramente rentable. Pensar que 'hay que acertar la mayoría' es la idea que más sabotea a los principiantes."},
+     {type:"choice",q:"Sistema A: acierta 70% con R:R 1:0,5. Sistema B: acierta 40% con R:R 1:3. ¿Cuál es mejor a largo plazo?",options:["B, por su R:R sano","A, porque acierta más","Son equivalentes","Depende del color del activo"],answer:0,explain:"A: 0,7×0,5 − 0,3×1 = −0,01 (pierde pese a acertar 70%). B: 0,4×3 − 0,6×1 = +0,6 (gana fuerte con 40%). El alto win rate con mal R:R engaña: termina fundiendo."},
+     {type:"order",q:"Ordená el armado de un trade:",items:["Definir la zona de entrada","Ubicar el SL en la estructura","Ubicar el TP en máx/mín","Calcular el R:R resultante"],explain:"Entrada → SL → TP → y recién ahí calculás el R:R. Si no te cierra el número, NO entrás: el R:R se evalúa antes, no se fuerza después."}
+   ]},
+  {id:"rk2",title:"Riesgo por operación",icon:"💸",
+   intro:{title:"El 1% que te salva",body:[
+     "La regla de oro: arriesgar un <b>% fijo y chico</b> de la cuenta por trade, normalmente <span class='hl'>0,5% a 2%</span>. Así ninguna operación sola puede hacerte daño grave.",
+     "Con 1% de riesgo, necesitás una racha de muchísimas pérdidas seguidas para comprometer la cuenta. Eso te da paz mental para ejecutar.",
+     "El riesgo se fija en dinero/porcentaje ANTES de pensar en la ganancia. La defensa primero."],
+     key:"Pocos % por trade = sobrevivís a las malas rachas. Y sobrevivir es ganar."},
+   questions:[
+     {type:"choice",q:"¿Cuánto se suele arriesgar por operación?",options:["Entre 0,5% y 2% de la cuenta","Entre 10% y 20% para crecer rápido","Todo en el setup que más te convence","Lo que quede libre en la cuenta"],answer:0,explain:"0,5%–2% fijo por trade. Arriesgar 10-20% (o 'todo en el mejor setup') parece acelerar las ganancias, pero una mala racha normal te funde la cuenta. La meta no es crecer rápido, es no morir."},
+     {type:"bool",q:"Si arriesgo 25% por trade, con 4 pérdidas seguidas sigo cómodo.",answer:false,explain:"Falso: 4 pérdidas al 25% te dejan cerca de cero, y 4 perdedores seguidos son totalmente normales hasta con un buen sistema. Por eso se arriesga poco: para que una racha mala sea un bache, no el final."},
+     {type:"choice",q:"¿Cuándo se define el riesgo de un trade?",options:["Antes de entrar, en frío","Cuando ves cómo evoluciona","Recién cuando empieza a perder","Sobre la marcha, según el feeling"],answer:0,explain:"El riesgo se fija ANTES de entrar, en frío. Decidirlo 'cuando ya va perdiendo' es la receta del trade que se convierte en inversión a largo plazo no deseada: ahí manda la emoción, no el plan."},
+     {type:"choice",q:"¿Por qué 'sobrevivir' es la prioridad número uno?",options:["Sin cuenta no hay próximas oportunidades para tu edge","Porque así pagás menos comisiones","Porque reduce el spread","Porque garantiza ganar el mes"],answer:0,explain:"Tu ventaja (edge) solo paga si la repetís muchas veces. Si una mala racha te saca del juego, no llegás a esas repeticiones. Sobrevivir no garantiza ganar el mes, pero es la condición para ganar a largo plazo."}
+   ]},
+  {id:"rk3",title:"Tamaño de posición",icon:"📐",
+   intro:{title:"De % a lotes",body:[
+     "El <b>tamaño de posición</b> traduce tu % de riesgo a un volumen concreto. Depende de tres cosas: el riesgo en dinero, la <b>distancia al SL en pips</b> y el valor del pip.",
+     "Idea central: <span class='hl'>SL más amplio → posición más chica</span>; SL más ajustado → posición más grande, manteniendo SIEMPRE el mismo riesgo en dinero.",
+     "Así, no importa si el setup tiene stop corto o largo: arriesgás lo mismo. El stop define el tamaño, no al revés."],
+     key:"Fijás el riesgo en $; el stop define cuántos lotes entran."},
+   questions:[
+     {type:"choice",q:"El setup de hoy tiene un SL mucho más amplio que lo habitual. Tu posición debe ser…",options:["Más chica, para arriesgar lo mismo en $","Más grande, para aprovecharlo","Igual que siempre","El doble, porque hay más recorrido"],answer:0,explain:"A mayor distancia de stop, MENOR volumen, para que el riesgo en dinero no cambie. La trampa es entrar con el tamaño de siempre: con un SL más ancho, eso te hace arriesgar mucho más de lo planeado."},
+     {type:"bool",q:"Conviene elegir primero cuántos lotes querés y después dónde poner el SL.",answer:false,explain:"Falso, es al revés. Primero definís el riesgo en $ y dónde va el SL (según la estructura); el tamaño SALE de esa cuenta. Elegir el lotaje primero y acomodar el stop después es operar para justificar la posición."},
+     {type:"choice",q:"¿Qué define el tamaño de la posición?",options:["Tu riesgo fijo en $ y la distancia al SL","La ganancia que esperás del trade","El apalancamiento máximo del broker","Cuánta convicción tenés en la idea"],answer:0,explain:"Tamaño = (riesgo en $) ÷ (distancia al SL × valor del pip). La ganancia esperada y la convicción no entran en el cálculo: el stop manda, el volumen obedece."},
+     {type:"choice",q:"Mantener el mismo riesgo en $ en cada trade hace que…",options:["Tus pérdidas sean parejas y previsibles","Ganes en todas","No necesites stop loss","Una racha mala no te afecte"],answer:0,explain:"Homogeneizar el riesgo hace que ninguna pérdida suelta rompa el esquema y que las rachas sean manejables. No te hace inmune a una racha mala (eso no existe), pero la vuelve un bache parejo y no un cráter."}
+   ]},
+  {id:"rk4",title:"ATR, stop y volatilidad",icon:"🌡️",
+   intro:{title:"Stops que respiran",body:[
+     "El <b>ATR</b> mide la volatilidad: cuánto se mueve, en promedio, un instrumento. Un stop demasiado pegado al precio salta por ruido normal.",
+     "Una referencia habitual es un multiplicador de ATR de <b>1.5, 2.0, 2.5 o 3.0</b>: más alto para mayor volatilidad o timeframes altos; más bajo para entradas ajustadas o scalp.",
+     "El <b>Oro (XAU/USD)</b> es volátil y suele necesitar un SL más amplio. Darle poco aire = stops barridos por nada."],
+     key:"El stop se adapta a la volatilidad (ATR), no a tu deseo."},
+   questions:[
+     {type:"choice",q:"¿Qué mide el ATR?",options:["La volatilidad (rango promedio del precio)","La dirección de la tendencia","Hacia dónde va a ir el precio","La fuerza compradora vs vendedora"],answer:0,explain:"ATR (Average True Range) mide cuánto se mueve en promedio el instrumento, o sea su volatilidad. No dice la dirección ni predice nada: solo cuánto 'respira' el precio, dato clave para dimensionar el stop."},
+     {type:"choice",q:"Vas a operar un activo muy volátil en timeframe alto. El multiplicador de ATR para el SL conviene…",options:["Más alto (2,5–3,0): más aire","Más bajo (1,5): stop ajustado","Siempre 1,0, sea lo que sea","Cero, el stop no usa ATR"],answer:0,explain:"Más volatilidad y timeframes altos piden MÁS aire (2,5–3,0) para no salir por ruido. Un multiplicador bajo es para scalp o entradas finas. Usar siempre el mismo número ignora que cada activo se mueve distinto."},
+     {type:"bool",q:"Para arriesgar menos, en el Oro conviene poner el stop bien pegado al precio.",answer:false,explain:"Falso y peligroso. El Oro es muy volátil: un SL pegado lo barre el ruido normal una y otra vez. 'Arriesgar menos' se logra con MENOS tamaño, no con un stop ahogado. El stop se adapta a la volatilidad; el riesgo, al lotaje."},
+     {type:"choice",q:"Un stop demasiado ajustado al precio…",options:["Salta por el ruido normal del mercado","Hace ganar más en cada trade","Lleva el riesgo a cero","Siempre es la mejor opción"],answer:0,explain:"Si no le das aire acorde a la volatilidad, te sacan antes de que la idea se desarrolle, aunque tu análisis fuera correcto. Un stop más ajustado no reduce el riesgo a cero: solo aumenta la probabilidad de que te barran."}
+   ]},
+  {id:"rk5",title:"Matemática del trader",icon:"🧮",
+   intro:{title:"Sacá la cuenta antes de entrar",body:[
+     "Antes de cada trade hay números que tenés que poder calcular de cabeza: riesgo en dinero, valor del pip, R:R y resultado esperado. Acá se resuelven, no se adivinan."],
+     key:"Riesgo en $ = % × cuenta. Pérdida = pips × valor del pip. R:R = TP / SL."},
+   questions:[
+     {type:"choice",q:"Cuenta de US$2.000, arriesgás 1% por operación. ¿Cuánto arriesgás en dinero?",options:["US$20","US$200","US$2","US$100"],answer:0,explain:"1% de 2.000 = 2.000 × 0,01 = US$20. Ojo con correr la coma: el 10% serían 200 y el 0,1% serían 2. El 1% es 20."},
+     {type:"choice",q:"1 lote estándar en EUR/USD (US$10 por pip). El SL está a 25 pips. Si salta, ¿cuánto perdés?",options:["US$250","US$25","US$2.500","US$125"],answer:0,explain:"Pérdida = pips × valor del pip = 25 × 10 = US$250. US$25 sería con $1/pip (micro), no con lote estándar."},
+     {type:"choice",q:"Querés arriesgar US$100 y tu SL está a 50 pips (US$10 por pip a 1 lote). ¿Qué tamaño entra?",options:["0,2 lotes","2 lotes","0,5 lotes","1 lote"],answer:0,explain:"A 1 lote, 50 pips = US$500 de riesgo. Querés arriesgar 100, así que 100 / 500 = 0,2 lotes. La trampa: 50 pips NO son 0,5 lotes; el stop define el tamaño."},
+     {type:"choice",q:"Arriesgás 20 pips al SL y tu TP está a 60 pips. ¿Cuál es tu R:R?",options:["1:3","1:2","3:1","1:1,5"],answer:0,explain:"R:R = recompensa / riesgo = 60 / 20 = 3. Se escribe 1:3 (arriesgás 1 para ganar 3). 3:1 está al revés y es justo lo que NO querés."},
+     {type:"choice",q:"10 trades, arriesgás US$50 en cada uno con R:R 1:2. Acertás 4 y fallás 6. ¿Resultado neto?",options:["+US$100","−US$100","+US$400","US$0"],answer:0,explain:"Ganadores: 4 × (50×2) = +400. Perdedores: 6 × (−50) = −300. Neto = +US$100. Capcioso: acertás solo el 40% y AÚN ASÍ ganás, porque el R:R hace el trabajo."},
+     {type:"choice",q:"Perdés el 50% de tu cuenta. ¿Qué % de ganancia necesitás para volver al capital inicial?",options:["100%","50%","75%","150%"],answer:0,explain:"Si de 1.000 caés a 500, para volver a 1.000 tenés que duplicar: 500 → 1.000 es +100%. La trampa clásica: perder 50% NO se recupera ganando 50%. Por eso la defensa es lo primero."},
+     {type:"bool",q:"Con R:R 1:3 podés perder más operaciones de las que ganás y aún ser rentable.",answer:true,explain:"Verdadero. Con 1:3, acertando ~30% empatás; arriba de eso, ganás. Por eso el R:R pesa más que el % de aciertos."}
+   ]}
+]},
+{id:"tecnico",title:"Análisis Técnico",subtitle:"Las herramientas del análisis",emoji:"📐",color:"var(--teal)",shadow:"#1a9c8d",lessons:[
+  {id:"tc1",title:"Las EMAs",icon:"〽️",
+   intro:{title:"La EMA50, una media clave",body:[
+     "Una <b>media móvil exponencial (EMA)</b> suaviza el precio y muestra la dirección. Da más peso a las velas recientes que una media simple.",
+     "La <b>EMA50</b> es muy usada en 5m, 1h y 4h: define dinámica, sirve de imán para pullbacks y de referencia de SL/TP.",
+     "Cuando el precio está lejos de su EMA (sobrecompra/sobreventa), suele buscar volver hacia ella. La relación precio–EMA es contexto puro."],
+     key:"EMA50 en 5m/1h/4h: dirección, pullback e imán de la operativa."},
+   questions:[
+     {type:"choice",q:"¿Qué EMA se usa mucho como media de referencia?",options:["La EMA50","La EMA200 únicamente","Ninguna","La EMA5"],answer:0,explain:"La EMA50 en 5m, 1h y 4h ayuda a estructurar entradas y salidas."},
+     {type:"bool",q:"La EMA da más peso a los precios recientes que una media simple.",answer:true,explain:"Exponencial = pondera lo último. Reacciona más rápido al precio actual."},
+     {type:"choice",q:"Cuando el precio está muy lejos de su EMA, tiende a…",options:["Volver hacia ella","Alejarse para siempre","Quedarse quieto","Desaparecer"],answer:0,explain:"Sobreextensión: el precio suele buscar regresar a su media (clave en setups de reversión)."},
+     {type:"choice",q:"En un pullback sano, el precio suele ir hacia…",options:["La EMA50 (su media dinámica)","La EMA200 de diario","Cualquier lado","El máximo histórico"],answer:0,explain:"El retroceso busca la media dinámica (EMA50), dentro de la zona de fibonacci."}
+   ]},
+  {id:"tc2",title:"Fibonacci",icon:"🌀",
+   intro:{title:"Los niveles que respeta el precio",body:[
+     "Tras un impulso, el precio suele corregir hasta cierto nivel antes de seguir. <b>Fibonacci</b> marca esas zonas: 0,3 / 0,5 / 0,6 son las referencias más usadas.",
+     "El pullback 'sano' llega a la zona de fibo y ahí <span class='hl'>desacelera, frena y gira</span>. Según el contexto del retroceso, esa zona suele caer entre 0,3 y 0,6.",
+     "Fibonacci no actúa solo: se confirma con EMA, estructura y patrón. Confluencia = más probabilidad."],
+     key:"0,3 / 0,5 / 0,6: dónde el pullback desacelera y gira."},
+   questions:[
+     {type:"choice",q:"Los niveles de Fibonacci más usados como referencia son…",options:["0,3 / 0,5 / 0,6","0,1 / 0,9","Solo el 1,0","El 0,786 siempre"],answer:0,explain:"El pullback válido suele caer entre 0,3 y 0,6 según el contexto."},
+     {type:"choice",q:"Un pullback sano suele frenar en la zona de fibo de…",options:["0,3 a 0,6","0,1","0,9","1,5"],answer:0,explain:"La zona útil de retroceso cae entre 0,3 y 0,6 según el contexto."},
+     {type:"bool",q:"Fibonacci es más fiable cuando coincide con EMA y estructura (confluencia).",answer:true,explain:"La confluencia de señales sube la probabilidad del setup."},
+     {type:"choice",q:"En la zona de fibo, lo que buscás ver es que el precio…",options:["Desacelere, frene y gire","Acelere y rompa","Abra un gap","Ignore el nivel"],answer:0,explain:"La secuencia 'desacelera, frena y gira' valida el rechazo en el nivel."}
+   ]},
+  {id:"tc3",title:"RCC: el gatillo",icon:"🔫",
+   intro:{title:"Ruptura, Cierre y Confirmación",body:[
+     "<b>RCC</b> es un concepto que atraviesa toda la operativa. Es cómo validás la ruptura de una diagonal, EMA, patrón o estructura.",
+     "1) <b>Ruptura</b>: la vela atraviesa la zona. 2) <b>Cierre</b>: esa vela cierra <span class='hl'>con el cuerpo</span> del lado de la dirección buscada. 3) <b>Confirmación</b>: la vela siguiente (o la de después) cierra después de esa vela, <b>sin ser un doji ni un low/high test</b>.",
+     "Sin RCC no hay entrada. Es lo que separa una ruptura real de una trampa."],
+     key:"Rompe → cierra con cuerpo → confirma sin doji ni test. Recién ahí entrás."},
+   questions:[
+     {type:"order",q:"Ordená los pasos del RCC:",items:["Ruptura de la zona","Cierre con cuerpo del lado buscado","Confirmación de la vela siguiente"],explain:"Ruptura → cierre con cuerpo → confirmación. Los tres, en orden."},
+     {type:"choice",q:"La vela de confirmación NO puede ser…",options:["Un doji o un low/high test","Una vela con cuerpo","Alcista","Bajista"],answer:0,explain:"Si confirma con doji o un test, no hay confirmación válida."},
+     {type:"bool",q:"El RCC aplica a diagonales, EMAs, patrones y estructura por igual.",answer:true,explain:"Es transversal: validás cualquier ruptura con la misma lógica."},
+     {type:"choice",q:"Una vela que 'pincha' la zona pero cierra del lado contrario es…",options:["Una ruptura no válida (sin cierre de cuerpo)","Confirmación","Entrada inmediata","RCC completo"],answer:0,explain:"Si no cierra con el cuerpo del lado buscado, no hay R de RCC. Probable trampa."}
+   ]},
+  {id:"tc4",title:"Patrones clave",icon:"🔺",
+   intro:{title:"Las figuras del precio",body:[
+     "Algunas figuras suelen anticipar <b>reversión</b> de la dirección: doble techo/suelo, hombro-cabeza-hombro (HCH).",
+     "Otras son <b>figuras de consolidación</b> —triángulo, cuña, canal— y acá está la clave: <span class='hl'>no son siempre de continuación</span>. Según el contexto pueden resolver en continuación O en reversión. En medio de una tendencia suelen continuar; tras un impulso agotado en zona importante, pueden girar.",
+     "Un patrón se opera cuando está <b>maduro</b> (varios toques) y con <b>confirmación (RCC)</b> en la ruptura. El patrón te da la zona; la confirmación, el momento."],
+     key:"Triángulo/cuña/canal: continúan o revierten según el contexto. Maduro + confirmación."},
+   questions:[
+     {type:"match",q:"Emparejá cada figura con su idea clave:",pairs:[["Doble techo / suelo","Suele anticipar una reversión"],["Hombro-cabeza-hombro","Reversión que confirma en la línea de cuello"],["Triángulo / cuña / canal","Continúa o revierte según el contexto"],["Ruptura del patrón","Se valida con confirmación (RCC)"]],explain:"Las figuras de consolidación no tienen un único significado: lo define el contexto."},
+     {type:"bool",q:"Un triángulo, una cuña o un canal son SIEMPRE de continuación.",answer:false,explain:"Falso: según dónde aparezcan pueden continuar o anunciar una reversión. Manda el contexto."},
+     {type:"bool",q:"Un patrón se ejecuta junto con la confirmación (RCC) en su ruptura.",answer:true,explain:"El patrón define el contexto; la confirmación valida el momento exacto de entrada."},
+     {type:"choice",q:"¿Cuándo se opera un patrón?",options:["Cuando está maduro (varios toques) y la ruptura confirma","Apenas se insinúa","Cuando ya rompió hace rato","Nunca"],answer:0,explain:"Patrón maduro + ruptura confirmada. Ni antes ni tarde."}
+   ]}
+]},
+{id:"smc",title:"Smart Money Concepts",subtitle:"Cómo se mueve el dinero grande",emoji:"🧩",color:"var(--purple)",shadow:"#7a5fd0",lessons:[
+  {id:"smc1",title:"BOS y CHoCH",icon:"🔀",
+   intro:{title:"Estructura en lenguaje SMC",body:[
+     "<b>BOS (Break of Structure)</b>: el precio rompe el último máximo/mínimo relevante a favor de la tendencia → continuación.",
+     "<b>CHoCH (Change of Character)</b>: rompe estructura en contra de la tendencia previa → primer aviso de posible giro.",
+     "Es la misma 'ruptura de estructura' de la operativa, con etiqueta SMC. Se combina con EMA, fibo y RCC."],
+     key:"BOS = sigue. CHoCH = ojo, puede girar."},
+   questions:[
+     {type:"choice",q:"Un BOS indica…",options:["Continuación de la tendencia","Giro seguro","Nada","Cierre de mercado"],answer:0,explain:"Break of Structure: rompe a favor de la tendencia, sugiere continuación."},
+     {type:"choice",q:"Un CHoCH es…",options:["Primer aviso de posible cambio de dirección","Confirmación de continuación","Un tipo de vela","Un indicador de volumen"],answer:0,explain:"Change of Character: ruptura contra la tendencia previa, posible giro."},
+     {type:"bool",q:"BOS y CHoCH son, en esencia, lecturas de ruptura de estructura.",answer:true,explain:"Es la 'ruptura de estructura' con vocabulario SMC."},
+     {type:"choice",q:"SMC se integra mejor con la operativa cuando…",options:["Se combina con EMA, fibo y confirmación","Reemplaza todo lo demás","Se usa solo y aislado","Se ignora la estructura"],answer:0,explain:"La confluencia con las demás herramientas es lo que le da fuerza."}
+   ]},
+  {id:"smc2",title:"Order Blocks y FVG",icon:"🧱",
+   intro:{title:"Huellas del dinero institucional",body:[
+     "<b>Order Block (OB)</b>: la última vela contraria antes de un movimiento fuerte. Marca una zona donde entró dinero institucional y suele reaccionar si el precio vuelve.",
+     "<b>Fair Value Gap (FVG)</b>: un desequilibrio/hueco entre velas dejado por un movimiento veloz. El precio tiende a volver a 'rellenar' esa ineficiencia.",
+     "Son zonas de interés, no señales de entrada por sí solas: se usan como confluencia con el setup y la confirmación."],
+     key:"OB y FVG = zonas donde el precio probablemente reacciona. Confluencia, no gatillo."},
+   questions:[
+     {type:"choice",q:"Un Order Block es…",options:["La última vela contraria antes de un movimiento fuerte","Cualquier vela grande","El cierre diario","Un nivel de fibo"],answer:0,explain:"OB: zona de la última vela opuesta antes del impulso institucional."},
+     {type:"choice",q:"Un Fair Value Gap representa…",options:["Un desequilibrio que el precio tiende a rellenar","Una zona sin importancia","El spread","Una EMA"],answer:0,explain:"FVG: hueco/ineficiencia que el precio suele volver a cubrir."},
+     {type:"bool",q:"OB y FVG conviene usarlos como confluencia, no como gatillo aislado.",answer:true,explain:"Son zonas de interés; el gatillo sigue siendo la confirmación (RCC)."},
+     {type:"choice",q:"¿Por qué el precio suele volver a un FVG?",options:["Para rellenar la ineficiencia dejada por el movimiento rápido","Por casualidad","Por el spread","Nunca vuelve"],answer:0,explain:"El mercado tiende a corregir desequilibrios de precio."}
+   ]},
+  {id:"smc3",title:"Liquidity Sweeps",icon:"🌊",
+   intro:{title:"La caza de liquidez",body:[
+     "Debajo de mínimos y encima de máximos obvios se acumulan <b>stops</b> (liquidez). El precio a veces hace un <b>barrido (sweep)</b>: pincha esa zona, toma la liquidez y gira.",
+     "Por eso los stops 'redondos' y pegados a máximos/mínimos evidentes son peligrosos. Conviene ubicar el SL detrás de estructura/EMA/fibo, no en el lugar obvio.",
+     "Un sweep seguido de un CHoCH + RCC es una de las entradas más limpias: barrieron a los demás y vos entrás con confirmación."],
+     key:"Primero barren la liquidez obvia, después se mueven. No regales tu stop."},
+   questions:[
+     {type:"choice",q:"Un liquidity sweep es…",options:["Pinchar máximos/mínimos para tomar stops y girar","Una tendencia larga","Un patrón de continuación","Un tipo de orden"],answer:0,explain:"Barrido: el precio toma la liquidez acumulada en zonas obvias y revierte."},
+     {type:"bool",q:"Poner el stop justo debajo de un mínimo obvio puede exponerte a un barrido.",answer:true,explain:"Ahí se acumulan stops; es el lugar que el precio suele cazar."},
+     {type:"choice",q:"¿Dónde conviene ubicar el SL para evitar el barrido?",options:["Detrás de estructura, EMA o fibo","En el número redondo","Pegado al máximo evidente","Sin stop"],answer:0,explain:"El SL se apoya en estructura, no en el lugar obvio donde todos lo ponen."},
+     {type:"choice",q:"Una secuencia potente de entrada combina…",options:["Sweep + CHoCH + RCC","Solo una EMA","Solo un número redondo","FOMO"],answer:0,explain:"Barrido de liquidez, cambio de carácter y confirmación: entrada limpia."}
+   ]}
+]},
+{id:"logica",title:"Lógica de los Setups",subtitle:"La filosofía detrás de las entradas",emoji:"🧭",color:"var(--gold)",shadow:"#c9942f",lessons:[
+  {id:"lg1",title:"Las ondas del mercado",icon:"🌊",
+   intro:{title:"Impulso y corrección",body:[
+     "El precio no se mueve en línea recta: avanza en <b>impulsos</b> (a favor de la dirección) y <b>correcciones</b> (en contra, para tomar aire). Esa alternancia es la base de la lectura por <span class='hl'>ondas</span>.",
+     "En un tramo impulsivo se suelen contar tres patas a favor (1, 3 y 5) y dos correctivas (2 y 4). Cada momento del ciclo ofrece un tipo de oportunidad distinto y un riesgo distinto.",
+     "La idea de fondo: no querés entrar en cualquier lado, querés entrar donde una <b>corrección termina</b> y un nuevo impulso arranca."],
+     key:"Impulsos + correcciones. Buscás el final de la corrección, no perseguir el impulso."},
+   questions:[
+     {type:"choice",q:"El precio avanza alternando…",options:["Impulsos y correcciones","Solo impulsos","Solo rangos","Movimientos al azar sin estructura"],answer:0,explain:"Impulso a favor, corrección en contra. Esa alternancia es el mapa."},
+     {type:"bool",q:"La mejor entrada suele estar donde una corrección termina y arranca un nuevo impulso.",answer:true,explain:"No perseguís el movimiento: esperás el final de la corrección."},
+     {type:"choice",q:"Entrar al inicio de un giro (primer impulso) ofrece…",options:["Mejor relación riesgo/beneficio, con más exigencia de confirmación","Menos beneficio","Cero riesgo","Garantía de acierto"],answer:0,explain:"Entrar temprano da mejor R:R, pero exige más confirmación porque el giro recién empieza."},
+     {type:"choice",q:"Una pata de continuación dentro de una tendencia ya madura conviene operarla…",options:["A favor de la tendencia clara","En contra de la tendencia","Sin mirar el contexto","Solo en rango"],answer:0,explain:"Las continuaciones se operan a favor de una tendencia ya definida."}
+   ]},
+  {id:"lg2",title:"El pullback que importa",icon:"🎯",
+   intro:{title:"Esperar el retroceso",body:[
+     "Tras un impulso fuerte y una <b>ruptura de estructura</b>, el precio suele retroceder (pullback) hacia una <b>media dinámica</b> antes de seguir. Ahí, no antes, está tu zona.",
+     "Ese retroceso gana validez cuando coincide con una zona de <b>Fibonacci</b> (típicamente entre <span class='hl'>0,3 y 0,6</span>) y con la media: <b>confluencia</b>. Cuantas más señales se apilen, mejor.",
+     "La señal que buscás en la zona es siempre la misma secuencia: el precio <b>desacelera, frena y gira</b>. Si lo atraviesa sin reaccionar, no era tu lugar."],
+     key:"Pullback a la media + zona de fibo + desacelera/frena/gira. Confluencia manda."},
+   questions:[
+     {type:"choice",q:"¿Cuándo buscás entrar tras un impulso?",options:["En el pullback hacia la media, no en el impulso","Justo en mitad del impulso","Cuando ya terminó todo el movimiento","Al azar"],answer:0,explain:"Esperás el retroceso a la media dinámica; entrar en pleno impulso es perseguir."},
+     {type:"choice",q:"El retroceso sano suele frenar en una zona de Fibonacci de…",options:["Entre 0,3 y 0,6","0,9 o más","Exactamente 1,0","Por debajo de 0,1"],answer:0,explain:"La zona de retroceso útil suele caer entre 0,3 y 0,6, según el contexto."},
+     {type:"bool",q:"La confluencia (media + fibo + estructura) hace más fiable la zona de entrada.",answer:true,explain:"Más señales apiladas en el mismo lugar = mayor probabilidad."},
+     {type:"choice",q:"En la zona de retroceso, la señal que valida el giro es que el precio…",options:["Desacelere, frene y gire","Acelere y la atraviese","Abra un gap","Ignore la zona"],answer:0,explain:"La secuencia desacelera–frena–gira confirma el rechazo en la zona."}
+   ]},
+  {id:"lg3",title:"La corrección como patrón",icon:"🔻",
+   intro:{title:"Leer la forma del retroceso",body:[
+     "Una corrección puede ser <b>simple</b> (un movimiento directo) o <b>compleja</b> (en varias patas, tipo A-B-C). Las complejas suelen dibujar figuras: <b>cuña, triángulo o canal</b>.",
+     "Clave: esas figuras <span class='hl'>no son por sí solas de continuación ni de reversión</span>. Lo define el <b>contexto</b>: dónde aparecen. En medio de una tendencia suelen continuar; tras un impulso agotado en zona importante, pueden anunciar reversión.",
+     "No operás el patrón apenas se insinúa: esperás que <b>madure</b> (varios toques) y que la ruptura confirme. La figura te da la zona; la confirmación, el momento."],
+     key:"Cuña/triángulo/canal: continuación o reversión según el contexto. Patrón maduro + confirmación."},
+   questions:[
+     {type:"bool",q:"Un triángulo, una cuña o un canal pueden ser de continuación O de reversión según el contexto.",answer:true,explain:"No tienen un único significado: lo define dónde aparecen en la estructura."},
+     {type:"choice",q:"¿Qué decide si una figura continúa o revierte?",options:["El contexto: dónde aparece en la estructura","El color de las velas","La hora del día","El nombre de la figura"],answer:0,explain:"La misma figura cambia de lectura según el contexto que la rodea."},
+     {type:"choice",q:"Una corrección compleja se mueve…",options:["En varias patas (tipo A-B-C)","En una sola línea recta","Sin forma alguna","Siempre hacia arriba"],answer:0,explain:"Las correcciones complejas avanzan en tramos, formando figuras."},
+     {type:"choice",q:"¿Cuándo operás un patrón?",options:["Cuando maduró (varios toques) y la ruptura confirma","Apenas se insinúa","Cuando ya rompió hace rato","Nunca"],answer:0,explain:"Patrón maduro + ruptura confirmada. La figura da la zona; la confirmación, el momento."}
+   ]},
+  {id:"lg4",title:"De contexto a gatillo",icon:"🪜",
+   intro:{title:"Top-down: del mapa al disparo",body:[
+     "La lectura va <b>de mayor a menor temporalidad</b>. El timeframe alto te da la <b>dirección y el contexto</b> (zona importante, tendencia, estructura). Recién después bajás a afinar.",
+     "En la temporalidad baja trazás tu zona/diagonal y esperás el <b>gatillo de confirmación</b> (ruptura → cierre con cuerpo → confirmación). Sin ese gatillo, no hay entrada.",
+     "La gestión cierra el setup: el <b>objetivo (TP)</b> se apoya en estructura previa (máximos/mínimos, inicio del patrón) y el <b>stop (SL)</b> detrás de estructura, media o nivel de fibo. El stop define el tamaño, nunca al revés."],
+     key:"Contexto arriba → gatillo abajo. TP en estructura, SL detrás de estructura/media/fibo."},
+   questions:[
+     {type:"order",q:"Ordená tu lectura, del contexto al gatillo:",items:["Dirección y zona en temporalidad alta","Estructura y confluencia en temporalidad media","Trazar la zona/diagonal en temporalidad baja","Gatillo de confirmación y entrada"],explain:"De mayor a menor: contexto → confluencia → zona fina → confirmación."},
+     {type:"choice",q:"El timeframe alto sirve sobre todo para…",options:["Definir dirección y contexto","Ejecutar la entrada exacta","Medir el spread","Nada"],answer:0,explain:"Arriba está el mapa; abajo, el gatillo."},
+     {type:"choice",q:"El objetivo (TP) se apoya en…",options:["Estructura previa: máximos/mínimos, inicio del patrón","Un número redondo al azar","La corazonada","Siempre 5 pips"],answer:0,explain:"El TP sale de la estructura, no del deseo."},
+     {type:"choice",q:"El stop loss se ubica…",options:["Detrás de estructura, media o nivel de fibo","Pegado al precio por las dudas","Donde quede cómodo","No se usa"],answer:0,explain:"El SL se apoya en estructura/media/fibo y, además, define el tamaño de la posición."}
+   ]}
+]},
+{id:"activos",title:"Activos y Mercados",subtitle:"Qué se opera y cómo",emoji:"🌐",color:"var(--blue)",shadow:"#2b6fc0",lessons:[
+  {id:"ac1",title:"Forex (divisas)",icon:"💱",
+   intro:{title:"El mercado de divisas",body:[
+     "El <b>forex</b> opera pares de monedas: comprás una y vendés otra. Es el mercado más líquido del mundo, abierto 24h de lunes a viernes.",
+     "Los <b>pares mayores</b>: EUR/USD, GBP/USD, USD/JPY, USD/CHF, USD/CAD, AUD/USD, NZD/USD, EUR/GBP, EUR/JPY, GBP/JPY. Spreads finos y mucha liquidez.",
+     "Cada par tiene 'personalidad': volatilidad, horarios fuertes (sesión europea/americana) y reacción a noticias propias."],
+     key:"Forex = pares líquidos, 24/5. Los mayores son la base principal."},
+   questions:[
+     {type:"choice",q:"En forex, cuando operás un par…",options:["Comprás una moneda y vendés la otra","Comprás una sola moneda","Comprás una acción","Comprás un índice"],answer:0,explain:"Un par es relativo: el valor de una divisa contra otra."},
+     {type:"bool",q:"EUR/USD es uno de los pares más líquidos y de spread más fino.",answer:true,explain:"Es el par más operado del mundo: liquidez alta, spread bajo."},
+     {type:"multi",q:"¿Cuáles son pares mayores? (elegí todos)",options:["EUR/USD","GBP/JPY","XAU/USD","USD/CAD"],answers:[0,1,3],explain:"XAU/USD es oro (metal), no un par mayor de divisas. Los otros tres sí."},
+     {type:"choice",q:"El forex está abierto…",options:["24 horas, de lunes a viernes","Solo de día","24/7 incluido sábado","2 horas por día"],answer:0,explain:"Mercado continuo 24h en días hábiles, por sesiones (Asia, Europa, EE.UU.)."}
+   ]},
+  {id:"ac2",title:"Metales: el Oro",icon:"🥇",
+   intro:{title:"XAU/USD, el rey volátil",body:[
+     "El metal más operado es el <b>Oro (XAU/USD)</b>. Es refugio en tiempos de incertidumbre y se mueve fuerte con tasas, dólar e inflación.",
+     "Su <b>volatilidad</b> es alta: suele requerir un <span class='hl'>SL más amplio</span> que un par de forex. Darle poco aire = stops barridos por ruido.",
+     "Encaja bien con enfoques de <b>swing</b> y exige respetar el ATR al definir el stop."],
+     key:"Oro = volátil. Más aire al stop y respeto al ATR."},
+   questions:[
+     {type:"choice",q:"¿Cuál es el metal más operado en trading?",options:["El Oro (XAU/USD)","El cobre","El platino","El níquel"],answer:0,explain:"El Oro (XAU/USD) es, por lejos, el metal más operado."},
+     {type:"bool",q:"El Oro suele necesitar un stop más amplio por su volatilidad.",answer:true,explain:"XAU/USD se mueve fuerte; un SL pegado lo barre el ruido."},
+     {type:"choice",q:"El Oro suele funcionar como…",options:["Activo refugio en la incertidumbre","Activo sin movimiento","Una divisa exótica","Un índice"],answer:0,explain:"Refugio clásico; reacciona a tasas, dólar e inflación."},
+     {type:"choice",q:"¿Con qué estilo encaja bien el Oro?",options:["Swing","Solo scalp de segundos","Ninguno","No se puede operar"],answer:0,explain:"Por su volatilidad y horizonte, el Oro encaja bien con enfoques de swing."}
+   ]},
+  {id:"ac3",title:"Índices y Acciones",icon:"🏛️",
+   intro:{title:"Canastas y empresas",body:[
+     "Un <b>índice</b> (S&P 500, Nasdaq, etc.) mide una canasta de acciones: operás el 'humor' general de un mercado, no una sola empresa.",
+     "Una <b>acción</b> es una parte de una empresa; reacciona a sus resultados, noticias y al sector. Para swing conviene <b>large caps líquidas de USA</b>.",
+     "Índices y acciones son protagonistas de los enfoques de <b>swing</b>, junto a metales y cryptos."],
+     key:"Índice = canasta (sentimiento general). Acción = empresa puntual."},
+   questions:[
+     {type:"choice",q:"Un índice bursátil representa…",options:["Una canasta de muchas acciones","Una sola empresa","Una divisa","Un metal"],answer:0,explain:"Mide el conjunto: el sentimiento general de un mercado."},
+     {type:"bool",q:"Para swing en acciones conviene priorizar large caps líquidas.",answer:true,explain:"Mayor liquidez = spreads y ejecución más sanos; menos sorpresas."},
+     {type:"choice",q:"Una acción individual reacciona sobre todo a…",options:["Resultados, noticias y su sector","El precio del oro","El par EUR/USD","La sesión asiática"],answer:0,explain:"Earnings, noticias de la empresa y dinámica sectorial."},
+     {type:"choice",q:"Índices y acciones suelen operarse con un horizonte…",options:["De swing (mediano plazo)","De scalp de segundos","Sin ningún plan","Solo intradía de 5m"],answer:0,explain:"Por su naturaleza, índices y acciones encajan bien con enfoques de swing."}
+   ]},
+  {id:"ac4",title:"Cryptos",icon:"₿",
+   intro:{title:"El mercado que no duerme",body:[
+     "En cripto operás <b>BTC/USD y ETH/USD</b>. Mercado <span class='hl'>24/7</span>, muy volátil y sensible al sentimiento y a la liquidez.",
+     "La volatilidad ofrece oportunidades pero exige gestión de riesgo estricta: tamaños prudentes y stops con aire (ATR).",
+     "Encaja con enfoques de <b>swing</b>. La estructura técnica (S/R, EMAs, confirmación) funciona igual que en otros activos."],
+     key:"Cripto = BTC/ETH, 24/7, volátil. Mismo método, más disciplina de riesgo."},
+   questions:[
+     {type:"choice",q:"Las cryptos más operadas son…",options:["BTC/USD y ETH/USD","Cientos de altcoins","Solo memecoins","Ninguna"],answer:0,explain:"Las dos más importantes y líquidas: Bitcoin y Ethereum."},
+     {type:"bool",q:"El mercado cripto opera 24/7, también fines de semana.",answer:true,explain:"No cierra: liquidez y volatilidad a toda hora."},
+     {type:"choice",q:"Ante la alta volatilidad de cripto, conviene…",options:["Tamaños prudentes y stops con aire","Apalancar al máximo","Quitar el stop","Operar todo el capital"],answer:0,explain:"Más volatilidad exige más disciplina de riesgo, no menos."},
+     {type:"choice",q:"La lectura técnica en cripto…",options:["Usa los mismos conceptos (S/R, EMA, RCC)","Es totalmente distinta","No sirve","Solo usa noticias"],answer:0,explain:"La estructura técnica funciona igual; cambia la volatilidad."}
+   ]}
+]},
+{id:"practica",title:"Práctica y Journal",subtitle:"Llevarlo a la operativa real",emoji:"📓",color:"var(--teal)",shadow:"#1a9c8d",lessons:[
+  {id:"pr1",title:"Checklist de entrada",icon:"✅",
+   intro:{title:"Antes de apretar el botón",body:[
+     "Una entrada no se decide en caliente: se <b>chequea</b>. Contexto diario en S/R, estructura, EMA, fibo, patrón… y recién el <b>RCC</b> en el timeframe de ejecución.",
+     "Definí SIEMPRE antes de entrar: dirección, zona de entrada, <b>SL</b>, <b>TP</b>, R:R y tamaño según tu riesgo. Si falta una pieza, no es trade.",
+     "El checklist te protege del FOMO: si el setup no cumple, no entrás. La mejor operación a veces es no operar."],
+     key:"Checklist completo o no hay entrada. El RCC es el último candado."},
+   questions:[
+     {type:"order",q:"Ordená tu lectura top-down hasta la entrada:",items:["Contexto diario en S/R","Confirmar 4h/1h (EMA, estructura, fibo)","Patrón y zona de entrada","RCC en ejecución (5m/15m)"],explain:"De mayor a menor: contexto → confirmación → patrón → gatillo RCC."},
+     {type:"multi",q:"¿Qué debés tener definido ANTES de entrar? (elegí todos)",options:["Stop Loss","Take Profit","Tamaño de posición","El resultado del trade"],answers:[0,1,2],explain:"SL, TP y tamaño se definen antes. El resultado no se puede controlar."},
+     {type:"bool",q:"Si el setup no cumple el checklist, lo mejor puede ser no operar.",answer:true,explain:"No-operar es una decisión válida y muchas veces la más rentable."},
+     {type:"choice",q:"El último candado antes de ejecutar es…",options:["El RCC en el timeframe de entrada","La corazonada","El número redondo","El humor"],answer:0,explain:"Ruptura, cierre con cuerpo y confirmación: recién ahí se ejecuta."}
+   ]},
+  {id:"pr2",title:"El journal de trading",icon:"📊",
+   intro:{title:"La memoria honesta del trader",body:[
+     "Un <b>journal</b> registra cada operación: setup, estilo, instrumento, entrada, SL, TP, resultado y notas. Idealmente con export/import para no perder el historial.",
+     "Una buena <b>auto-revisión</b> convierte esos datos en patrones: qué setup rinde más, en qué horario se falla, dónde se rompe el plan.",
+     "Sin registro no hay mejora: la sensación miente, el dato no. Llevar el journal ES parte de la operativa, no un extra."],
+     key:"Journal + auto-revisión = de la sensación al dato. Ahí está la mejora real."},
+   questions:[
+     {type:"choice",q:"¿Para qué sirve la auto-revisión de un journal?",options:["Detectar patrones de rendimiento y de error","Decorar la app","Predecir el precio","Calcular el spread"],answer:0,explain:"Convierte los trades registrados en aprendizaje accionable."},
+     {type:"bool",q:"Llevar el journal es parte de la operativa, no un agregado opcional.",answer:true,explain:"Sin datos no hay mejora sistemática. Es central."},
+     {type:"multi",q:"¿Qué conviene registrar de cada trade? (elegí todos)",options:["Setup y estilo","Entrada, SL y TP","Resultado y notas","El clima"],answers:[0,1,2],explain:"Todo lo que permita analizar después: setup, niveles, resultado y contexto."},
+     {type:"choice",q:"Frente a la sensación de 'me está yendo bien', el journal…",options:["Aporta el dato objetivo","Confirma siempre la sensación","No sirve","Empeora todo"],answer:0,explain:"La sensación miente; el registro te da la verdad medible."}
+   ]},
+  {id:"pr3",title:"Examen final 🎓",icon:"🏆",
+   intro:{title:"Repaso integral",body:[
+     "Llegaste al final del camino. Este examen mezcla todo: ABC, velas, psicología, riesgo, técnico, SMC, la lógica de los setups y los activos.",
+     "No es para 'aprobar': es para ver qué quedó firme y qué conviene repasar con la <b>práctica libre</b>.",
+     "Respondé con calma, como si fueras a ejecutar en real. ¡Mucha suerte! 🍀"],
+     key:"Todo junto. Lo que falle, lo repasás. Así se consolida."},
+   questions:[
+     {type:"choice",q:"¿Qué hace rentable a un sistema con win rate medio?",options:["Un buen R:R sostenido","Acertar siempre","Operar mucho","Apalancar al máximo"],answer:0,explain:"R:R sano + consistencia: ganás más en los aciertos de lo que perdés en los errores."},
+     {type:"order",q:"Ordená el RCC:",items:["Ruptura","Cierre con cuerpo","Confirmación"],explain:"Ruptura → cierre con cuerpo → confirmación. El núcleo de la confirmación."},
+     {type:"choice",q:"El setup de mejor R:R suele darse en la…",options:["Onda 1 (inicio del giro)","Onda 5 (final de la tendencia)","Corrección lateral","Apertura del día"],answer:0,explain:"Entrar en la onda 1 da el mejor R:R porque entrás muy temprano en el giro."},
+     {type:"bool",q:"El Oro (XAU/USD) suele pedir un stop más amplio que un par de forex.",answer:true,explain:"Su volatilidad exige más aire en el SL (ATR)."},
+     {type:"choice",q:"Entrar sin setup por miedo a perderte el movimiento es…",options:["FOMO","Disciplina","Buen R:R","Análisis"],answer:0,explain:"FOMO: entrada impulsiva sin confirmación ni riesgo definido."},
+     {type:"choice",q:"En un enfoque swing, el gatillo fino suele afinarse en…",options:["Una temporalidad baja (ej. 15m)","Solo en el mensual","Sin mirar temporalidades","En el anual"],answer:0,explain:"El contexto manda desde arriba y la entrada se afina en una temporalidad baja."}
+   ]}
+]}
+);
+
+/* ============================================================
+   RENDER DEL MAPA
+   ============================================================ */
+function lessonStatus(wIdx,lIdx){
+  // unlocked si es la primera global o la anterior está hecha
+  var flat=[];WORLDS.forEach(function(w){w.lessons.forEach(function(l){flat.push(l.id)})});
+  var id=WORLDS[wIdx].lessons[lIdx].id;
+  var pos=flat.indexOf(id);
+  var done=!!S.lessons[id];
+  if(pos===0)return done?'done':'open';
+  var prevDone=!!S.lessons[flat[pos-1]];
+  if(done)return 'done';
+  return prevDone?'open':'locked';
+}
+function firstOpenId(){
+  var r=null;
+  WORLDS.forEach(function(w,wi){w.lessons.forEach(function(l,li){if(!r&&lessonStatus(wi,li)==='open')r=l.id})});
+  return r;
+}
+function renderMap(){
+  var m=document.getElementById('map');var html='';
+  var nextId=firstOpenId();
+  WORLDS.forEach(function(w,wi){
+    var dn=w.lessons.filter(function(l){return S.lessons[l.id]}).length;
+    html+='<div class="world"><div class="worldhead" style="--wc:'+w.color+'">'+
+      '<span class="wemoji">'+w.emoji+'</span><div class="wt"><b>'+w.title+'</b><span>'+w.subtitle+'</span></div>'+
+      '<span class="wprog">'+dn+'/'+w.lessons.length+'</span></div><div class="path">';
+    w.lessons.forEach(function(l,li){
+      var st=lessonStatus(wi,li);
+      var off='o'+(li%8);
+      var crowns=S.lessons[l.id]?(S.lessons[l.id].crowns||1):0;
+      var cr='';for(var c=0;c<3;c++)cr+= (c<crowns?'👑':'<span style="opacity:.18">👑</span>');
+      var pill=(l.id===nextId)?'<div class="start-pill">EMPEZÁ</div>':'';
+      var icon= st==='locked'?'🔒':(st==='done'?'✓':l.icon);
+      html+='<div class="node '+st+' '+off+'" '+(st!=='locked'?'onclick="openLesson(\''+l.id+'\')"':'')+'>'+
+        pill+'<button class="bubble"><span class="face" style="--nc:'+(st==='locked'?'#2a3040':w.color)+';--ncs:'+(st==='locked'?'#1a1f2b':w.shadow)+'">'+icon+'</span></button>'+
+        '<div class="crowns">'+(st==='done'?cr:'')+'</div>'+
+        '<div class="lbl">'+l.title+'</div></div>';
+    });
+    html+='</div></div>';
+  });
+  m.innerHTML=html;
+}
+
+/* ============================================================
+   LECCIÓN
+   ============================================================ */
+var L={world:null,lesson:null,qi:0,total:0,correct:0,wrong:0,sel:null,order:[],matchSel:null,matchDone:0,answered:false,showTeoria:true,heartsUsed:0};
+function findLesson(id){for(var i=0;i<WORLDS.length;i++)for(var j=0;j<WORLDS[i].lessons.length;j++)if(WORLDS[i].lessons[j].id===id)return{w:WORLDS[i],l:WORLDS[i].lessons[j]};return null;}
+
+function openLesson(id){
+  regenHearts();
+  if(S.hearts<=0){noHearts();return;}
+  var f=findLesson(id);if(!f)return;
+  L={world:f.w,lesson:f.l,qi:0,total:f.l.questions.length,correct:0,wrong:0,sel:null,order:[],matchSel:null,matchDone:0,answered:false,showTeoria:true,heartsUsed:0,startHearts:S.hearts};
+  document.getElementById('lesson').classList.add('on');
+  document.getElementById('lhearts').textContent=S.hearts;
+  renderTeoria();
+}
+function renderTeoria(){
+  var l=L.lesson,t=l.intro;
+  document.getElementById('lprog').style.width='4%';
+  var body='<div class="teoria"><div class="mas">'+masco('happy',104)+'</div><h2>'+t.title+'</h2>';
+  t.body.forEach(function(p){body+='<p>'+p+'</p>'});
+  if(t.key)body+='<div class="keybox">🔑 <b>Clave:</b> '+t.key+'</div>';
+  body+='</div>';
+  document.getElementById('lbody').innerHTML=body;
+  var b=document.getElementById('checkbtn');b.textContent='¡Vamos!';b.disabled=false;b.className='btn';b.onclick=startQuestions;
+}
+function startQuestions(){L.showTeoria=false;document.getElementById('checkbtn').onclick=onCheck;renderQuestion();}
+
+function renderQuestion(){
+  L.answered=false;L.sel=null;L.order=[];L.matchSel=null;L.matchDone=0;
+  var q=L.lesson.questions[L.qi];
+  document.getElementById('lprog').style.width=(((L.qi)/L.total)*100+4)+'%';
+  document.getElementById('lhearts').textContent=S.hearts;
+  var tagMap={choice:"Elegí la correcta",multi:"Elegí todas las correctas",bool:"¿Verdadero o falso?",order:"Ordená los pasos",match:"Emparejá",fill:"Completá"};
+  var html='<div class="qtag">'+(tagMap[q.type]||'Pregunta')+' · '+(L.qi+1)+'/'+L.total+'</div>';
+  html+='<div class="qtext">'+q.q+'</div>';
+
+  if(q.type==='choice'||q.type==='multi'){
+    html+='<div class="opts">';
+    var ord=q.options.map(function(o,i){return i;});
+    if(S.difficulty==='experto')ord=shuffle(ord);
+    ord.forEach(function(i,pos){
+      var k=String.fromCharCode(65+pos);
+      html+='<button class="opt" data-i="'+i+'" onclick="pick(this,'+i+')"><span class="k">'+k+'</span><span>'+q.options[i]+'</span></button>';
+    });
+    html+='</div>';
+  } else if(q.type==='bool'){
+    html+='<div class="opts"><button class="opt" data-i="1" onclick="pick(this,1)"><span class="k">V</span><span>Verdadero</span></button>'+
+      '<button class="opt" data-i="0" onclick="pick(this,0)"><span class="k">F</span><span>Falso</span></button></div>';
+  } else if(q.type==='order'){
+    L.shuffled=shuffle(q.items.map(function(it,i){return{t:it,i:i}}));
+    html+='<div class="slots" id="slots"></div><div class="bank" id="bank">';
+    L.shuffled.forEach(function(o,i){html+='<button class="chip" data-bi="'+i+'" onclick="pickOrder('+i+')">'+o.t+'</button>'});
+    html+='</div><button class="chip" style="border-color:var(--tx3);margin-top:4px" onclick="resetOrder()">↺ Reiniciar</button>';
+  } else if(q.type==='match'){
+    L.left=q.pairs.map(function(p){return p[0]});
+    L.right=shuffle(q.pairs.map(function(p,i){return{t:p[1],i:i}}));
+    html+='<div class="matchwrap"><div class="matchcol" id="mL">';
+    L.left.forEach(function(t,i){html+='<button class="mcell" data-side="L" data-i="'+i+'" onclick="pickMatch(\'L\','+i+')">'+t+'</button>'});
+    html+='</div><div class="matchcol" id="mR">';
+    L.right.forEach(function(o,i){html+='<button class="mcell" data-side="R" data-i="'+o.i+'" onclick="pickMatch(\'R\','+o.i+')">'+o.t+'</button>'});
+    html+='</div></div>';
+  } else if(q.type==='fill'){
+    html+='<div class="opts">';
+    var ordf=q.options.map(function(o,i){return i;});
+    if(S.difficulty==='experto')ordf=shuffle(ordf);
+    ordf.forEach(function(i){html+='<button class="opt" data-i="'+i+'" onclick="pick(this,'+i+')"><span>'+q.options[i]+'</span></button>'});
+    html+='</div>';
+  }
+  document.getElementById('lbody').innerHTML=html;
+  document.getElementById('lbody').scrollTop=0;
+  var b=document.getElementById('checkbtn');b.textContent='Comprobar';b.className='btn';b.disabled=true;
+}
+
+/* selección simple/múltiple */
+function pick(el,i){
+  var q=L.lesson.questions[L.qi];
+  if(L.answered)return;
+  if(q.type==='multi'){
+    el.classList.toggle('sel');
+    var sel=[].slice.call(document.querySelectorAll('.opt.sel')).map(function(e){return +e.dataset.i});
+    L.sel=sel;document.getElementById('checkbtn').disabled=sel.length===0;
+  } else {
+    [].forEach.call(document.querySelectorAll('.opt'),function(e){e.classList.remove('sel')});
+    el.classList.add('sel');L.sel=i;document.getElementById('checkbtn').disabled=false;
+  }
+}
+/* ordenar */
+function pickOrder(bi){
+  if(L.answered)return;
+  if(L.order.indexOf(bi)>-1)return;
+  L.order.push(bi);
+  document.querySelector('.chip[data-bi="'+bi+'"]').classList.add('used');
+  drawSlots();
+}
+function resetOrder(){if(L.answered)return;L.order=[];[].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.remove('used')});drawSlots();}
+function drawSlots(){
+  var s=document.getElementById('slots');var h='';
+  L.order.forEach(function(bi,n){h+='<span class="slot"><span class="n">'+(n+1)+'</span>'+L.shuffled[bi].t+'</span>'});
+  s.innerHTML=h;
+  document.getElementById('checkbtn').disabled=L.order.length!==L.shuffled.length;
+}
+/* emparejar */
+function pickMatch(side,i){
+  if(L.answered)return;
+  var el=document.querySelector('.mcell[data-side="'+side+'"][data-i="'+i+'"]');
+  if(el.classList.contains('matched'))return;
+  if(!L.matchSel){L.matchSel={side:side,i:i,el:el};el.classList.add('sel');return;}
+  if(L.matchSel.side===side){L.matchSel.el.classList.remove('sel');L.matchSel={side:side,i:i,el:el};el.classList.add('sel');return;}
+  // pareja: comparar índices
+  var a=L.matchSel,b={side:side,i:i,el:el};
+  if(a.i===b.i){ // mismo índice de par = correcto
+    a.el.classList.remove('sel');a.el.classList.add('matched');b.el.classList.add('matched');
+    L.matchDone++;L.matchSel=null;
+    if(L.matchDone===L.left.length){document.getElementById('checkbtn').disabled=false;L.sel='ok';}
+  } else {
+    b.el.classList.add('miss');a.el.classList.add('miss');
+    var ae=a.el;setTimeout(function(){ae.classList.remove('miss','sel');b.el.classList.remove('miss')},350);
+    L.matchSel=null;
+    registerMiss();
+  }
+}
+function registerMiss(){ /* errores en match cuentan como fallo suave: restan corazón una vez */ }
+
+/* evaluar una pregunta (pinta opciones y devuelve ok) */
+function gradeQuestion(q){
+  var ok=false;
+  if(q.type==='choice'||q.type==='fill'){
+    ok=(L.sel===q.answer);
+    [].forEach.call(document.querySelectorAll('.opt'),function(e){
+      var i=+e.dataset.i;
+      if(i===q.answer)e.classList.add('right');
+      else if(i===L.sel)e.classList.add('wrong');
+      else e.classList.add('dim');
+    });
+  } else if(q.type==='bool'){
+    var val=q.answer?1:0;ok=(L.sel===val);
+    [].forEach.call(document.querySelectorAll('.opt'),function(e){
+      var i=+e.dataset.i;if(i===val)e.classList.add('right');else if(i===L.sel)e.classList.add('wrong');else e.classList.add('dim');
+    });
+  } else if(q.type==='multi'){
+    var ans=q.answers.slice().sort().join(',');var sel=(L.sel||[]).slice().sort().join(',');ok=(ans===sel);
+    [].forEach.call(document.querySelectorAll('.opt'),function(e){
+      var i=+e.dataset.i;if(q.answers.indexOf(i)>-1)e.classList.add('right');else if((L.sel||[]).indexOf(i)>-1)e.classList.add('wrong');else e.classList.add('dim');
+    });
+  } else if(q.type==='order'){
+    ok=L.order.every(function(bi,n){return L.shuffled[bi].i===n});
+  } else if(q.type==='match'){
+    ok=true;
+  }
+  return ok;
+}
+
+/* comprobar (lección normal) */
+function onCheck(){
+  if(L.answered)return;
+  var q=L.lesson.questions[L.qi];
+  var ok=gradeQuestion(q);
+  L.answered=true;
+  S.totalAns++; if(ok)S.totalCorrect++;
+  if(ok){L.correct++;}else{L.wrong++;loseHeart();}
+  document.getElementById('checkbtn').disabled=true;
+  document.getElementById('lprog').style.width=(((L.qi+1)/L.total)*100)+'%';
+  var label=(L.qi+1<L.total)?'Continuar':'Finalizar';
+  showFeedback(ok,q.explain,label,nextQuestion);
+  save();
+}
+
+/* barra de feedback con su propio botón de avanzar */
+function showFeedback(ok,ex,label,fn){
+  var fb=document.getElementById('fb');fb.className='fb '+(ok?'good':'bad')+' on';
+  document.getElementById('fb-t').innerHTML=ok?(masco('happy',34)+'<span>¡Excelente!</span>'):(masco('sad',34)+'<span>Casi…</span>');
+  document.getElementById('fb-x').innerHTML=ex||'';
+  var b=document.getElementById('fb-btn');
+  b.textContent=label||'Continuar';
+  b.className='btn '+(ok?'good':'red');
+  b.onclick=fn;
+}
+function hideFeedback(){document.getElementById('fb').classList.remove('on');}
+function nextQuestion(){
+  hideFeedback();
+  if(S.hearts<=0&&L.wrong>0){endLesson(false);return;}
+  L.qi++;
+  if(L.qi>=L.total){endLesson(true);return;}
+  renderQuestion();
+}
+function loseHeart(){
+  S.hearts=Math.max(0,S.hearts-1);
+  if(S.hearts===S.maxHearts-1)S.lastHeartTs=Date.now();
+  document.getElementById('lhearts').textContent=S.hearts;
+  updateTop();save();
+}
+
+/* fin de lección */
+function endLesson(complete){
+  hideFeedback();
+  var l=L.lesson;
+  var acc=L.total?Math.round((L.correct/L.total)*100):0;
+  var xpEarned=0,gemsEarned=0,perfect=(L.wrong===0);
+  if(complete){
+    touchStreak();
+    xpEarned=L.correct*10 + (perfect?15:0);
+    gemsEarned=5+(perfect?3:0);
+    S.xp+=xpEarned;S.gems+=gemsEarned;
+    var prev=S.lessons[l.id]||{crowns:0,best:0};
+    // Coronas según los errores de ESTA pasada: 0 errores=3, 1 error=2, 2+=1. Se guarda la mejor.
+    var thisCrowns = (L.wrong===0)?3 : (L.wrong===1?2:1);
+    var crowns=Math.max(prev.crowns||0, thisCrowns);
+    S.lessons[l.id]={crowns:crowns,best:Math.max(prev.best||0,acc),done:true};
+    save();checkBadges();
+  }
+  var icon=complete?(perfect?'party':'happy'):'sad';
+  var body='<div class="end">'+masco(icon,140);
+  if(complete){
+    body+='<h2>'+(perfect?'¡Perfecto! 🎉':'¡Lección completa!')+'</h2>';
+    body+='<p style="color:var(--tx2);font-weight:600">'+l.title+'</p>';
+    body+='<div class="endstats"><div class="es x"><div class="l">XP</div><div class="v">+'+xpEarned+'</div></div>'+
+      '<div class="es a"><div class="l">Precisión</div><div class="v">'+acc+'%</div></div>'+
+      '<div class="es"><div class="l">💎 Gemas</div><div class="v">+'+gemsEarned+'</div></div></div>';
+  } else {
+    body+='<h2>Te quedaste sin ❤️</h2><p style="color:var(--tx2);font-weight:600;max-width:300px">No pasa nada: así se aprende. Recuperá corazones con la práctica libre y volvé con todo.</p>';
+  }
+  body+='</div>';
+  document.getElementById('lbody').innerHTML=body;
+  document.getElementById('lprog').style.width='100%';
+  var b=document.getElementById('checkbtn');b.className='btn';b.disabled=false;b.textContent=complete?'¡Genial!':'Entendido';b.onclick=function(){quitLesson()};
+}
+function quitLesson(){
+  document.getElementById('lesson').classList.remove('on');
+  hideFeedback();
+  document.getElementById('checkbtn').onclick=onCheck;
+  updateTop();renderMap();renderProfile();
+}
+
+/* ============================================================
+   PRÁCTICA LIBRE (repaso + recupera corazones)
+   ============================================================ */
+function startReview(){
+  var done=Object.keys(S.lessons);
+  if(done.length===0){toast('🔓 Completá tu primera lección para desbloquear la práctica');return;}
+  // junta preguntas de lecciones hechas
+  var pool=[];
+  WORLDS.forEach(function(w){w.lessons.forEach(function(l){if(S.lessons[l.id])l.questions.forEach(function(q){pool.push(q)})})});
+  pool=shuffle(pool).slice(0,6);
+  L={world:null,lesson:{id:'__review__',title:'Práctica libre',intro:null,questions:pool},qi:0,total:pool.length,correct:0,wrong:0,sel:null,order:[],matchSel:null,matchDone:0,answered:false,showTeoria:false,review:true};
+  document.getElementById('lesson').classList.add('on');
+  document.getElementById('checkbtn').onclick=onCheckReview;
+  renderQuestion();
+}
+function onCheckReview(){
+  if(L.answered)return;
+  var q=L.lesson.questions[L.qi];
+  var ok=gradeQuestion(q);
+  L.answered=true;
+  if(ok)L.correct++;else L.wrong++;
+  document.getElementById('checkbtn').disabled=true;
+  document.getElementById('lprog').style.width=(((L.qi+1)/L.total)*100)+'%';
+  var last=(L.qi+1>=L.total);
+  showFeedback(ok,q.explain,last?'Finalizar':'Continuar',reviewNext);
+}
+function reviewNext(){
+  hideFeedback();
+  L.qi++;
+  if(L.qi>=L.total){
+    var gain=Math.min(L.correct,S.maxHearts-S.hearts);
+    S.hearts=Math.min(S.maxHearts,S.hearts+L.correct);S.xp+=L.correct*4;save();updateTop();
+    var body='<div class="end">'+masco('party',140)+'<h2>¡Buen repaso!</h2>'+
+      '<p style="color:var(--tx2)">Recuperaste <b style="color:var(--red)">'+gain+' ❤️</b> y sumaste <b style="color:var(--green)">'+(L.correct*4)+' XP</b>.</p></div>';
+    document.getElementById('lbody').innerHTML=body;
+    document.getElementById('lprog').style.width='100%';
+    var b=document.getElementById('checkbtn');b.disabled=false;b.className='btn';b.textContent='Listo';b.onclick=function(){document.getElementById('checkbtn').onclick=onCheck;quitLesson()};
+    return;
+  }
+  renderQuestion();
+  document.getElementById('checkbtn').onclick=onCheckReview;
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+var BADGES=[
+  {id:"first",emoji:"🐣",name:"Primer paso",test:function(){return Object.keys(S.lessons).length>=1}},
+  {id:"streak3",emoji:"🔥",name:"Racha x3",test:function(){return S.bestStreak>=3}},
+  {id:"streak7",emoji:"📅",name:"Semana full",test:function(){return S.bestStreak>=7}},
+  {id:"xp100",emoji:"⚡",name:"100 XP",test:function(){return S.xp>=100}},
+  {id:"xp500",emoji:"🚀",name:"500 XP",test:function(){return S.xp>=500}},
+  {id:"abc",emoji:"🌱",name:"ABC dominado",test:function(){return worldDone('abc')}},
+  {id:"risk",emoji:"🛡️",name:"Risk manager",test:function(){return worldDone('riesgo')}},
+  {id:"colors",emoji:"🧭",name:"Lógica de setups",test:function(){return worldDone('logica')}},
+  {id:"acc",emoji:"🎯",name:"Francotirador",test:function(){return S.totalAns>=20 && (S.totalCorrect/S.totalAns)>=0.9}},
+  {id:"all",emoji:"👑",name:"Maestría",test:function(){return allDone()}}
+];
+function worldDone(wid){var w=WORLDS.filter(function(x){return x.id===wid})[0];if(!w)return false;return w.lessons.every(function(l){return S.lessons[l.id]});}
+function allDone(){return WORLDS.every(function(w){return w.lessons.every(function(l){return S.lessons[l.id]})});}
+function checkBadges(){
+  BADGES.forEach(function(b){
+    if(S.badges.indexOf(b.id)===-1 && b.test()){S.badges.push(b.id);save();toast(b.emoji+' Logro: '+b.name);}
+  });
+}
+
+/* ============================================================
+   UI util
+   ============================================================ */
+function updateTop(){
+  regenHearts();
+  document.getElementById('t-xp').textContent=S.xp;
+  document.getElementById('t-gems').textContent=S.gems;
+  document.getElementById('t-streak').textContent=S.streak;
+  document.getElementById('t-hearts').textContent=S.hearts;
+}
+function go(id){
+  [].forEach.call(document.querySelectorAll('.screen'),function(s){s.classList.remove('on')});
+  document.getElementById(id).classList.add('on');
+  [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('active',t.dataset.sc===id)});
+  if(id==='sc-profile')renderProfile();
+  window.scrollTo(0,0);
+}
+function renderProfile(){
+  document.getElementById('p-xp').textContent=S.xp;
+  document.getElementById('p-streak').textContent=S.streak+' días';
+  document.getElementById('p-best').textContent=S.bestStreak+' días';
+  document.getElementById('p-lessons').textContent=Object.keys(S.lessons).length;
+  var crowns=0;Object.keys(S.lessons).forEach(function(k){crowns+=(S.lessons[k].crowns||0)});
+  document.getElementById('p-crowns').textContent=crowns;
+  document.getElementById('p-acc').textContent=S.totalAns?Math.round((S.totalCorrect/S.totalAns)*100)+'%':'—';
+  var g='';BADGES.forEach(function(b){var has=S.badges.indexOf(b.id)>-1;g+='<div class="badge '+(has?'have':'')+'"><div class="bc">'+(has?b.emoji:'🔒')+'</div><div class="bn">'+b.name+'</div></div>'});
+  document.getElementById('badgegrid').innerHTML=g;
+}
+function toast(msg){var t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2400);}
+function noHearts(){
+  var mins=Math.ceil((REGEN-((Date.now()-S.lastHeartTs)%REGEN))/60000);
+  var miss=S.maxHearts-S.hearts, cost=miss*GEM_PER_HEART, can=(miss>0&&S.gems>=cost);
+  var btns=[{t:'🎯 Práctica libre',cb:function(){closeModal();startReview()}}];
+  if(can)btns.unshift({t:'💎 Rellenar ❤️ ('+cost+' gemas)',cb:function(){buyHearts();closeModal()}});
+  btns.push({t:'Esperar',ghost:true,cb:closeModal});
+  modal('💔','Sin corazones','Se te acabaron las vidas. Vuelven solas (1 cada 30 min, faltan ~'+mins+' min), las recuperás con la <b>Práctica libre</b>, o las comprás con tus <b>gemas 💎</b> ('+GEM_PER_HEART+' por corazón).',btns);
+}
+
+/* ---------- Tienda de gemas ---------- */
+var GEM_PER_HEART=6;
+function buyHearts(){
+  var miss=S.maxHearts-S.hearts;
+  if(miss<=0){toast('❤️ Ya tenés los corazones llenos');return false;}
+  var cost=miss*GEM_PER_HEART;
+  if(S.gems<cost){toast('💎 Te faltan gemas ('+cost+' para llenar)');return false;}
+  S.gems-=cost;S.hearts=S.maxHearts;S.lastHeartTs=Date.now();
+  save();updateTop();renderProfile();
+  toast('❤️ Corazones al máximo · −'+cost+' 💎');
+  return true;
+}
+function openShop(){
+  regenHearts();
+  var miss=S.maxHearts-S.hearts, cost=miss*GEM_PER_HEART;
+  var txt='Tenés <b>'+S.gems+' 💎</b> y <b>'+S.hearts+'/'+S.maxHearts+' ❤️</b>.<br>Ganás gemas terminando lecciones y las gastás para <b>rellenar corazones</b> ('+GEM_PER_HEART+' 💎 por ❤️) y seguir jugando sin esperar.';
+  var btns=[];
+  if(miss<=0){txt='Tenés <b>'+S.gems+' 💎</b>. Tus corazones ya están llenos ❤️.<br>Guardá las gemas: las vas a usar para rellenar vidas cuando falles.';}
+  else if(S.gems>=cost){btns.push({t:'Rellenar a tope ('+cost+' 💎)',cb:function(){buyHearts();closeModal()}});}
+  else{txt+='<br><br>Te faltan gemas para llenar (necesitás '+cost+' 💎). Seguí completando lecciones.';}
+  btns.push({t:'Cerrar',ghost:true,cb:closeModal});
+  modal('💎','Tus gemas',txt,btns);
+}
+function modal(emoji,title,text,btns){
+  var c=document.getElementById('mcard');
+  var h='<div style="font-size:46px">'+emoji+'</div><h3>'+title+'</h3><p>'+text+'</p>';
+  (btns||[{t:'Ok',cb:closeModal}]).forEach(function(b,i){h+='<button class="btn'+(b.ghost?' ghost':'')+'" style="margin-top:8px" id="mb'+i+'">'+b.t+'</button>'});
+  c.innerHTML=h;document.getElementById('modal').classList.add('on');
+  (btns||[{t:'Ok',cb:closeModal}]).forEach(function(b,i){document.getElementById('mb'+i).onclick=b.cb});
+}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+
+/* shuffle */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a;}
+
+/* export / import / reset */
+function exportData(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tradingquest-backup.json';a.click();
+  toast('⬇️ Backup descargado');
+}
+function importData(ev){
+  var f=ev.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{S=Object.assign({},defaultState,JSON.parse(r.result));save();updateTop();renderMap();renderProfile();toast('⬆️ Progreso importado');}catch(e){toast('❌ Archivo inválido')}};
+  r.readAsText(f);
+}
+function resetAll(){modal('🗑️','¿Reiniciar todo?','Vas a borrar tu XP, racha, gemas y lecciones. No se puede deshacer.',
+  [{t:'Sí, borrar',cb:function(){S=JSON.parse(JSON.stringify(defaultState));save();closeModal();updateTop();renderMap();renderProfile();toast('🔄 Empezás de cero')}},{t:'Cancelar',ghost:true,cb:closeModal}]);}
+
+/* ---------- init ---------- */
+function init(){
+  regenHearts();updateTop();renderMap();renderProfile();
+  var done=Object.keys(S.lessons).length;
+  document.getElementById('hero-title').innerHTML='TradingQuest';
+  document.getElementById('hero-sub').textContent=done?('Llevás '+done+' lecciones y '+S.xp+' XP. ¡Seguí así! 🔥'):'Aprendé a operar jugando. Tocá EMPEZÁ 👇';
+}
+setInterval(function(){if(!document.getElementById('lesson').classList.contains('on'))updateTop();},60000);
+init();
+</script>
+</body>
+</html>
